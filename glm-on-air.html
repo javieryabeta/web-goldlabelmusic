@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>glm On Air</title>
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+  <style>
+    :root {
+      --gold: #f4b815;
+      --blue: #5284c4;
+      --bg1: #0b1630;
+      --text: #ffffff;
+      --muted: #9aa3b8;
+      --tabs-height: 64px;
+      --player-height: min(
+        56.25vw,
+        calc(100vh - var(--tabs-height) - 120px)
+      );
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg1);
+      color: var(--text);
+      font-family:
+        "Inter", system-ui, -apple-system,
+        "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    #app-container {
+      position: fixed;
+      inset: 0;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg1);
+    }
+
+    .tv-fixed-shell {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      width: 100%;
+      background: var(--bg1);
+    }
+
+    .tv-content-scroll {
+      position: fixed;
+      top: calc(var(--player-height) + var(--tabs-height));
+      right: 0;
+      bottom: 0;
+      left: 0;
+      box-sizing: border-box;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 24px 20px 0;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Reproductor */
+    .tv-player-container {
+      position: relative;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+      box-shadow: none;
+    }
+
+    .tv-iframe-wrapper {
+      position: relative;
+      width: 100%;
+      height: var(--player-height);
+      padding-top: 0;
+      background: #000;
+    }
+
+    @supports (height: 100dvh) {
+      :root {
+        --player-height: min(
+          56.25vw,
+          calc(100dvh - var(--tabs-height) - 120px)
+        );
+      }
+    }
+
+    .tv-iframe-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      min-width: 100%;
+      max-width: none;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      pointer-events: auto;
+    }
+
+    /* Navegación */
+    .tabs-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 10px;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: var(--tabs-height);
+      margin: 0;
+      padding: 8px 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg1);
+    }
+
+    .tabs-header::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #cdd3e1;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .nav-tab i {
+      color: var(--blue);
+      font-size: 14px;
+    }
+
+    .nav-tab:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .nav-tab.active {
+      border-color: rgba(0, 0, 0, 0.15);
+      background: var(--gold);
+      color: #0b1630;
+      font-weight: 700;
+    }
+
+    .nav-tab.active i {
+      color: #0b1630;
+    }
+
+    #glmSoundToggle {
+      font-family: inherit;
+    }
+
+    /* Títulos */
+    .tv-header-block {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .main-title {
+      margin: 0 0 6px;
+      color: var(--gold);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: none;
+    }
+
+    .main-subtitle {
+      margin: 0 0 16px;
+      color: var(--blue);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .main-description {
+      max-width: 850px;
+      margin: 0 auto;
+      color: #fff;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* Tarjetas */
+    .tv-grid-info {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto 20px;
+    }
+
+    .tv-info-card {
+      box-sizing: border-box;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      color: inherit;
+      text-align: left;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .tv-info-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244, 184, 21, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tv-info-card i {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--gold);
+      font-size: 24px;
+    }
+
+    .tv-info-card h3 {
+      margin: 0 0 6px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tv-info-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Pie */
+    .footer {
+      margin-top: 48px;
+      padding: 24px 12px 60px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--bg1);
+      text-align: center;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 12px;
+    }
+
+    .social-icons a {
+      color: var(--blue);
+      font-size: 22px;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .social-icons a:hover {
+      transform: translateY(-2px);
+      color: var(--gold);
+    }
+
+    .share-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--gold);
+      color: #000;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .share-trigger:hover {
+      transform: scale(1.03);
+      background: #ffd84d;
+    }
+
+    .footer p {
+      margin: 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-links {
+      margin-top: 20px;
+    }
+
+    .footer-links a {
+      color: var(--blue);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+
+    .footer-links a + a::before {
+      margin: 0 8px;
+      color: var(--blue);
+      content: "|";
+    }
+
+    /* Compartir */
+    .share-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .share-modal {
+      box-sizing: border-box;
+      width: 92vw;
+      max-width: 420px;
+      padding: 20px;
+      border: 1px solid rgba(82, 132, 196, 0.4);
+      border-radius: 16px;
+      background: var(--bg1);
+    }
+
+    .share-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .share-title {
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .share-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .share-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .share-grid a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #0b1630;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .share-grid a:hover {
+      background: #ffd84d;
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --tabs-height: 58px;
+      }
+
+      .tv-content-scroll {
+        padding: 20px 14px 0;
+      }
+
+      .tabs-header {
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 8px;
+      }
+
+      .nav-tab {
+        padding: 8px 16px;
+      }
+
+      .tv-grid-info {
+        grid-template-columns: 1fr;
+      }
+
+      .main-title {
+        font-size: 24px;
+      }
+
+      .main-subtitle {
+        font-size: 16px;
+      }
+    }
+
+    .tv-fixed-shell,
+    .tv-player-container,
+    .tv-iframe-wrapper {
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: none;
+      margin-left: 0;
+      margin-right: 0;
+      box-sizing: border-box;
+    }
+
+    /* Cartel inicial */
+    #glm-intro-card {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #0b0f14;
+      background-image: radial-gradient(
+        ellipse at 50% 50%,
+        #205B73 0%,
+        #184557 18%,
+        #112c39 38%,
+        #0d1821 60%,
+        #0b0f14 82%
+      );
+      opacity: 1;
+      transition: opacity 900ms ease-in-out;
+      pointer-events: none;
+      isolation: isolate;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      will-change: opacity;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    /* Tres textos encadenados en el mismo lugar */
+    #glm-intro-card .glm-intro-titles {
+      display: grid;
+      width: 100%;
+      align-items: center;
+      justify-items: center;
+    }
+
+    #glm-intro-card .glm-intro-name {
+      grid-area: 1 / 1;
+      margin: 0;
+      padding: 20px;
+      color: #f4b815;
+      font-family: inherit;
+      font-size: clamp(28px, 6vw, 80px);
+      font-weight: 700;
+      letter-spacing: .035em;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      animation: glmTitleStep 3.5s linear 1 both;
+      will-change: opacity, transform;
+      -webkit-backface-visibility: hidden;
+    }
+
+    #glm-intro-card .glm-intro-name:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    #glm-intro-card .glm-intro-name:nth-child(2) {
+      animation-delay: 3.1s;
+    }
+
+    #glm-intro-card .glm-intro-name:nth-child(3) {
+      animation-name: glmTitleLast;
+      animation-delay: 6.2s;
+    }
+
+    /* Textos 1 y 2: entran, hacen zoom suave y salen con fundido */
+    @keyframes glmTitleStep {
+      0%   { opacity: 0; transform: scale(.95); }
+      12%  { opacity: 1; }
+      88%  { opacity: 1; }
+      100% { opacity: 0; transform: scale(1.05); }
+    }
+
+    /* Texto 3: entra, hace zoom suave y se mantiene */
+    @keyframes glmTitleLast {
+      0%   { opacity: 0; transform: scale(.95); }
+      12%  { opacity: 1; }
+      100% { opacity: 1; transform: scale(1.05); }
+    }
+
+    #glm-intro-card .glm-intro-subtitle {
+      margin: 0;
+      padding: 0 20px 20px;
+      color: #f4b815;
+      font-size: clamp(12px, 1.8vw, 22px);
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: .04em;
+      text-align: center;
+    }
+
+    #glm-intro-card.is-fading {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #glm-intro-card {
+        transition-duration: 1ms;
+      }
+
+      #glm-intro-card .glm-intro-name {
+        animation: none;
+        opacity: 0;
+      }
+
+      #glm-intro-card .glm-intro-name:nth-child(1) {
+        opacity: 1;
+      }
+    }
+
+    /* ===== CABECERA SUPERIOR (añadida) ===== */
+    :root {
+      --glm-header-h: 64px;
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --glm-header-h: 56px;
+      }
+    }
+
+    .glm-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5000;
+      height: var(--glm-header-h);
+      box-sizing: border-box;
+      background: #000;
+      color: #fff;
+      font-family: Lato, Arial, sans-serif;
+    }
+
+    .glm-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 0 20px;
+    }
+
+    .glm-burger,
+    .glm-search-btn {
+      padding: 8px;
+      border: 0;
+      background: none;
+      color: #fff;
+      line-height: 0;
+      cursor: pointer;
+    }
+
+    .glm-burger {
+      display: none;
+    }
+
+    .glm-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .glm-logo img {
+      width: auto;
+      height: 44px;
+    }
+
+    .glm-logo span {
+      font-size: 22px;
+      font-weight: 300;
+    }
+
+    .glm-nav {
+      display: flex;
+      gap: 26px;
+      margin-left: auto;
+    }
+
+    .glm-nav a {
+      color: #cfcfe6;
+      font-size: 15px;
+      text-decoration: none;
+    }
+
+    .glm-nav a:hover {
+      color: #fff;
+    }
+
+    .glm-nav a.active {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .glm-search-btn {
+      margin-left: 8px;
+    }
+
+    .glm-searchbox {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: none;
+      box-sizing: border-box;
+      padding: 10px 20px;
+      background: #0b0b10;
+    }
+
+    .glm-searchbox.open {
+      display: block;
+    }
+
+    .glm-searchbox form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .glm-searchbox input[type="search"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
+      border: 1px solid #333;
+      border-radius: 999px;
+      background: #15151c;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .glm-searchbox button {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: #f5b800;
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .glm-bar {
+        gap: 10px;
+        padding: 0 12px;
+      }
+
+      .glm-burger {
+        display: block;
+      }
+
+      .glm-logo span {
+        display: none;
+      }
+
+      .glm-logo img {
+        height: 38px;
+      }
+
+      .glm-search-btn {
+        margin-left: auto;
+      }
+
+      .glm-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        gap: 0;
+        margin: 0;
+        border-top: 1px solid #222;
+        background: #000;
+      }
+
+      .glm-nav.open {
+        display: flex;
+      }
+
+      .glm-nav a {
+        padding: 16px 24px;
+        border-bottom: 1px solid #1a1a1a;
+        font-size: 17px;
+      }
+    }
+
+    /* Ajuste de la página por la cabecera (debe ir al final) */
+    :root {
+      --player-height: min(
+        56.25vw,
+        calc(100vh - var(--tabs-height) - var(--glm-header-h, 0px) - 120px)
+      );
+    }
+
+    @supports (height: 100dvh) {
+      :root {
+        --player-height: min(
+          56.25vw,
+          calc(100dvh - var(--tabs-height) - var(--glm-header-h, 0px) - 120px)
+        );
+      }
+    }
+
+    .tv-fixed-shell {
+      top: var(--glm-header-h, 0px);
+    }
+
+    .tv-content-scroll {
+      top: calc(
+        var(--glm-header-h, 0px) + var(--player-height) + var(--tabs-height)
+      );
+    }
+  </style>
+</head>
+
+<body>
+  <!-- CABECERA SUPERIOR (añadida) -->
+  <header class="glm-header">
+    <div class="glm-bar">
+      <button
+        type="button"
+        class="glm-burger"
+        id="glmBurger"
+        aria-label="Menú"
+        aria-expanded="false"
+        aria-controls="glmNav">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+
+      <a class="glm-logo" href="/" target="_top">
+  <img
+    src="https://i.postimg.cc/J7drPcSV/Gold-Label-Music-transp.png"
+    alt="Gold Label Music">
+  <span>Gold Label Music</span>
+</a>
+      
+<nav class="glm-nav" id="glmNav" aria-label="Menú del sitio">
+  <a href="/" target="_top">Inicio</a>
+  <a href="/booking.html" target="_top">Booking</a>
+  <a href="/radio.html" target="_top">Radio</a>
+  <a href="/glm-on-air.html" target="_top" class="active">glm On Air</a>
+</nav>
+      <button
+        type="button"
+        class="glm-search-btn"
+        id="glmSearchBtn"
+        aria-label="Buscar">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-4-4"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="glm-searchbox" id="glmSearchBox">
+      <form action="https://www.google.com/search" method="get" target="_blank" id="glmSearchForm">
+        <input type="hidden" name="q" value="">
+        <input type="search" id="glmQuery" placeholder="Buscar en Gold Label Music" aria-label="Buscar">
+        <button type="submit">Buscar</button>
+      </form>
+    </div>
+  </header>
+
+  <script>
+    /*
+      Espera a que la página esté estable antes de iniciar YouTube.
+      Evita el arranque doble en móviles dentro de Google Sites.
+    */
+    (function () {
+      const STABLE_DELAY_MS = 5500;
+      const queue = [];
+      let started = false;
+
+      function start() {
+        if (started) return;
+        started = true;
+        queue.splice(0).forEach(function (fn) { fn(); });
+      }
+
+      function check() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        window.setTimeout(function () {
+          if (
+            document.visibilityState === "visible" &&
+            window.innerWidth === w &&
+            window.innerHeight === h
+          ) {
+            start();
+          } else {
+            check();
+          }
+        }, STABLE_DELAY_MS);
+      }
+
+      window.glmWhenStable = function (fn) {
+        if (started) { fn(); } else { queue.push(fn); }
+      };
+
+      if (document.readyState === "complete") {
+        check();
+      } else {
+        window.addEventListener("load", check, { once: true });
+      }
+
+      // Seguridad: arrancar siempre a los 8 segundos.
+      window.setTimeout(start, 8000);
+    })();
+  </script>
+
+  <main id="app-container">
+    <div class="tv-fixed-shell">
+      <section
+        class="tv-player-container"
+        id="tvPlayerBox"
+        aria-label="GLM On Air">
+
+        <div class="tv-iframe-wrapper">
+          <div
+            id="glm-intro-card"
+            role="status"
+            aria-label="En directo. glm On Air. Música viva. Videoclips, estrenos y artistas.">
+
+            <div class="glm-intro-titles">
+              <p class="glm-intro-name">En Directo</p>
+              <p class="glm-intro-name">glm On Air</p>
+              <p class="glm-intro-name">Música Viva</p>
+            </div>
+
+            <p class="glm-intro-subtitle">
+              Videoclips · Estrenos · Artistas
+            </p>
+          </div>
+
+          <iframe
+            id="glmOnAirPlayer"
+            title="GLM On Air"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </section>
+
+      <nav
+  class="tabs-header"
+  id="navTabsContainer"
+  aria-label="Navegación principal">
+
+  <button
+    type="button"
+    id="glmSoundToggle"
+    class="nav-tab active"
+    disabled
+    aria-label="Activar sonido"
+    aria-controls="glmOnAirPlayer">
+
+    <i class="fas fa-volume-mute" aria-hidden="true"></i>
+    <span>Activar sonido</span>
+  </button>
+
+  <a
+    href="/distribucion.html"
+    class="nav-tab"
+    target="_top">
+    <i class="fas fa-compact-disc" aria-hidden="true"></i>
+    Distribución
+  </a>
+
+  <a
+    href="/promocion.html"
+    class="nav-tab"
+    target="_top">
+    <i class="fas fa-bullhorn" aria-hidden="true"></i>
+    Promoción
+  </a>
+
+  <a
+    href="/branding.html"
+    class="nav-tab"
+    target="_top">
+    <i class="fas fa-gem" aria-hidden="true"></i>
+    Branding
+  </a>
+
+  <a
+    href="/booking.html"
+    class="nav-tab"
+    target="_top">
+    <i class="fas fa-users" aria-hidden="true"></i>
+    Booking
+  </a>
+
+  <a
+    href="/radio.html"
+    class="nav-tab"
+    target="_top">
+    <i class="fas fa-podcast" aria-hidden="true"></i>
+    Radio
+  </a>
+
+  <a
+    href="/download.html"
+    class="nav-tab"
+    target="_top">
+    <i class="fas fa-download" aria-hidden="true"></i>
+    Download
+  </a>
+</nav>
+    </div>
+
+    <div class="tv-content-scroll">
+      <section class="tv-header-block">
+        <h1 class="main-title">glm On Air</h1>
+        <h2 class="main-subtitle">Señal Internacional</h2>
+
+        <p class="main-description">
+          Gold Label Music presenta una programación musical 24/7
+          con videoclips, reportajes, coberturas especiales y
+          entrevistas a nuestros artistas.
+        </p>
+      </section>
+
+      <section class="tv-grid-info" aria-label="Más contenido">
+        <a
+          class="tv-info-card"
+          href="https://www.spreaker.com/podcast/gold-label-radio--6910142"
+          target="_blank"
+          rel="noopener noreferrer">
+
+          <i class="fas fa-microphone-alt" aria-hidden="true"></i>
+          <h3>Entrevistas Exclusivas</h3>
+
+          <p>
+            Conversaciones en plató con nuestros artistas estelares,
+            lanzamientos y primicias discográficas.
+          </p>
+        </a>
+
+        <a
+          class="tv-info-card"
+          href="https://www.youtube.com/@goldlabelmusic"
+          target="_blank"
+          rel="noopener noreferrer">
+
+          <i class="fas fa-film" aria-hidden="true"></i>
+          <h3>Videoclips &amp; Estrenos</h3>
+
+          <p>
+            La mejor selección audiovisual y las novedades más
+            potentes del mercado internacional.
+          </p>
+        </a>
+
+        <a
+          class="tv-info-card"
+          href="https://genevalatina.ch/blog/"
+          target="_blank"
+          rel="noopener noreferrer">
+
+          <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
+          <h3>Reportajes &amp; Coberturas</h3>
+
+          <p>
+            Especiales desde festivales, eventos y backstage
+            de las giras más importantes.
+          </p>
+        </a>
+      </section>
+
+      <footer class="footer">
+        <div class="social-icons">
+          <a
+            href="https://www.facebook.com/GoldLabelSelloDigital"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook">
+            <i class="fab fa-facebook-f" aria-hidden="true"></i>
+          </a>
+
+          <a
+            href="https://www.instagram.com/goldlabelsellodigital"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram">
+            <i class="fab fa-instagram" aria-hidden="true"></i>
+          </a>
+
+          <a
+            href="https://www.tiktok.com/@goldlabelmusicdigital"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok">
+            <i class="fab fa-tiktok" aria-hidden="true"></i>
+          </a>
+
+          <a
+            href="https://www.youtube.com/@goldlabelmusic"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="YouTube">
+            <i class="fab fa-youtube" aria-hidden="true"></i>
+          </a>
+
+          <a
+            href="https://glm.goldlabelmusic.com/glm-on-air.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Televisión Gold Label Music">
+            <i class="fas fa-globe" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <button
+          class="share-trigger"
+          type="button"
+          onclick="openShareOverlay()"
+          aria-label="Compartir todo">
+          <i class="fas fa-share-alt" aria-hidden="true"></i>
+          Compartir todo
+        </button>
+
+        <p>
+          <a
+            href="mailto:info@goldlabelmusic.com"
+            style="color:var(--muted);text-decoration:none;">
+            info@goldlabelmusic.com
+          </a>
+        </p>
+
+        <p>© 2026 Gold Label Music</p>
+
+        <div class="footer-links">
+          <a
+            href="https://www.goldlabelmusic.com/privacidad"
+            target="_blank"
+            rel="noopener noreferrer">
+            Política de Privacidad
+          </a>
+
+          <a
+            href="https://www.goldlabelmusic.com/cookies"
+            target="_blank"
+            rel="noopener noreferrer">
+            Política de Cookies
+          </a>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <div
+    id="share-overlay"
+    class="share-overlay"
+    aria-hidden="true">
+
+    <div
+      class="share-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="share-title">
+
+      <div class="share-header">
+        <div class="share-title" id="share-title">
+          Compartir Gold Label Music
+        </div>
+
+        <button
+          class="share-close"
+          type="button"
+          onclick="closeShareOverlay()"
+          aria-label="Cerrar">
+          &times;
+        </button>
+      </div>
+
+      <div class="share-grid">
+  <a
+    href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.goldlabelmusic.com%2Fglm-on-air.html"
+    target="_blank"
+    rel="noopener noreferrer">
+    <i class="fab fa-facebook-f" aria-hidden="true"></i>
+    Facebook
+  </a>
+
+  <a
+    href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.goldlabelmusic.com%2Fglm-on-air.html&amp;text=Descubre%20Gold%20Label%20Music"
+    target="_blank"
+    rel="noopener noreferrer">
+    <i class="fab fa-x-twitter" aria-hidden="true"></i>
+    X (Twitter)
+  </a>
+
+  <a
+    href="https://api.whatsapp.com/send?text=Descubre%20Gold%20Label%20Music%20https%3A%2F%2Fwww.goldlabelmusic.com%2Fglm-on-air.html"
+    target="_blank"
+    rel="noopener noreferrer">
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+    WhatsApp
+  </a>
+
+  <a
+    href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.goldlabelmusic.com%2Fglm-on-air.html"
+    target="_blank"
+    rel="noopener noreferrer">
+    <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+    LinkedIn
+  </a>
+
+  <a
+    href="mailto:?subject=Gold%20Label%20Music&amp;body=Descubre%20Gold%20Label%20Music%20en%20https%3A%2F%2Fwww.goldlabelmusic.com%2Fglm-on-air.html">
+    <i class="fas fa-envelope" aria-hidden="true"></i>
+    Email
+  </a>
+</div>
+
+  <script>
+    function openShareOverlay() {
+      const overlay = document.getElementById("share-overlay");
+      if (!overlay) return;
+
+      overlay.style.display = "flex";
+      overlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeShareOverlay() {
+      const overlay = document.getElementById("share-overlay");
+      if (!overlay) return;
+
+      overlay.style.display = "none";
+      overlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    const shareOverlay = document.getElementById("share-overlay");
+
+    if (shareOverlay) {
+      shareOverlay.addEventListener("click", function (event) {
+        if (event.target === shareOverlay) {
+          closeShareOverlay();
+        }
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeShareOverlay();
+      }
+    });
+  </script>
+
+  <script>
+    /*
+      PARRILLA EDITABLE
+
+      Añadir: copia una línea y cambia el enlace.
+      Quitar: elimina la línea.
+      Desactivar temporalmente: activo: false.
+      Orden: mueve las líneas.
+      El primer vídeo se elige al azar.
+    */
+
+    const GLM_ON_AIR_PLAYLIST = [
+      // Emisión - 1
+      { url: "https://youtu.be/xZy7V70qJT8", activo: true },
+      
+      // Nuestra Música Entre Amigos - Concierto
+      { url: "https://youtu.be/FQpflYKCcVE", activo: true },
+
+      // Protoje TV - Directo
+      { url: "https://www.youtube.com/live/064S1UeYN7Q", activo: false },
+    ];
+
+    glmWhenStable(function () {
+      function extractId(value) {
+        try {
+          const url = new URL(value);
+          const host = url.hostname.replace(/^www\./, "");
+          let id = "";
+
+          if (host === "youtu.be") {
+            id = url.pathname.split("/")[1];
+          } else if (
+            host === "youtube.com" ||
+            host === "m.youtube.com"
+          ) {
+            id =
+              url.searchParams.get("v") ||
+              url.pathname.split("/")[2] ||
+              "";
+          }
+
+          return /^[A-Za-z0-9_-]{11}$/.test(id)
+            ? id
+            : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      const videos = [
+        ...new Set(
+          GLM_ON_AIR_PLAYLIST
+            .filter(video => video.activo !== false)
+            .map(video => extractId(video.url))
+            .filter(Boolean)
+        )
+      ];
+
+      if (!videos.length) {
+        console.warn("GLM On Air: parrilla vacía.");
+        return;
+      }
+
+      const frame = document.getElementById("glmOnAirPlayer");
+      const soundButton = document.getElementById("glmSoundToggle");
+
+      let index = Math.floor(Math.random() * videos.length);
+      let player = null;
+      let playerReady = false;
+      let hasPlayed = false;
+      let failures = 0;
+      let uiTimer = null;
+
+      function syncSoundButton() {
+        if (!playerReady || !player || !soundButton) return;
+
+        const muted =
+          player.isMuted() || player.getVolume() === 0;
+
+        const label = muted
+          ? "Activar sonido"
+          : "Silenciar";
+
+        soundButton.querySelector("span").textContent = label;
+
+        soundButton.querySelector("i").className = muted
+          ? "fas fa-volume-mute"
+          : "fas fa-volume-up";
+
+        soundButton.setAttribute("aria-label", label);
+        soundButton.title = label;
+      }
+
+      function scheduleSoundButtonSync() {
+        window.clearTimeout(uiTimer);
+
+        // Solo actualiza la interfaz. No cambia el reproductor.
+        uiTimer = window.setTimeout(function () {
+          uiTimer = null;
+          syncSoundButton();
+        }, 300);
+      }
+
+      if (soundButton) {
+        soundButton.addEventListener("click", function () {
+          if (!playerReady || !hasPlayed || !player) return;
+
+          /*
+            Botón de sonido exclusivamente:
+            sin playVideo, pauseVideo, recargas ni recuperación.
+          */
+          if (player.isMuted()) {
+            player.unMute();
+          } else if (player.getVolume() === 0) {
+            player.setVolume(100);
+          } else {
+            player.mute();
+          }
+
+          scheduleSoundButtonSync();
+        });
+      }
+
+      const params = new URLSearchParams({
+        enablejsapi: "1",
+        autoplay: "1",
+        mute: "1",
+        playsinline: "1",
+        controls: "1",
+        fs: "1",
+        rel: "0",
+        cc_load_policy: "0",
+        disablekb: "0"
+      });
+
+      if (
+        /^https?:$/.test(location.protocol) &&
+        location.origin !== "null"
+      ) {
+        params.set("origin", location.origin);
+      }
+
+      frame.src =
+        "https://www.youtube.com/embed/" +
+        videos[index] +
+        "?" +
+        params.toString();
+
+      function next() {
+        if (!playerReady || !player) return;
+
+        index = (index + 1) % videos.length;
+        player.loadVideoById(videos[index]);
+      }
+
+      function initialize() {
+        if (player) return;
+
+        player = new YT.Player("glmOnAirPlayer", {
+          events: {
+            onReady: function (event) {
+              playerReady = true;
+
+              // Mantener el inicio automático silenciado.
+              event.target.mute();
+              event.target.setVolume(100);
+              event.target.playVideo();
+
+              syncSoundButton();
+            },
+
+            onStateChange: function (event) {
+              if (event.data === YT.PlayerState.PLAYING) {
+                failures = 0;
+                hasPlayed = true;
+
+                if (soundButton) {
+                  soundButton.disabled = false;
+                }
+
+                if (
+                  typeof window.glmHideIntroCard === "function"
+                ) {
+                  window.glmHideIntroCard();
+                }
+              }
+
+              syncSoundButton();
+
+              if (event.data === YT.PlayerState.ENDED) {
+                next();
+              }
+            },
+
+            onError: function (event) {
+              console.warn(
+                "GLM On Air / YouTube:",
+                event.data,
+                videos[index]
+              );
+
+              if (event.data === 153) {
+                console.warn(
+                  "Comprueba el Referer en la página HTTPS publicada."
+                );
+                return;
+              }
+
+              failures++;
+
+              if (
+                failures < videos.length &&
+                [2, 5, 100, 101, 150].includes(event.data)
+              ) {
+                window.setTimeout(next, 1200);
+              }
+            },
+
+            onAutoplayBlocked: function () {
+              console.warn(
+                "GLM On Air: el navegador ha bloqueado " +
+                "una solicitud de reproducción."
+              );
+
+              scheduleSoundButtonSync();
+            }
+          }
+        });
+      }
+
+      if (window.YT && window.YT.Player) {
+        initialize();
+      } else {
+        const previous = window.onYouTubeIframeAPIReady;
+
+        window.onYouTubeIframeAPIReady = function () {
+          if (typeof previous === "function") {
+            previous();
+          }
+
+          initialize();
+        };
+
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(script);
+      }
+    });
+  </script>
+
+  <script>
+    /*
+      Cartel inicial:
+      permanece como mínimo 6 segundos y, además, 4 segundos después
+      de que el vídeo empiece a reproducirse, para que los controles
+      de YouTube se oculten. Fundido: 0,9 segundos.
+    */
+    (function () {
+      const card = document.getElementById("glm-intro-card");
+      if (!card) return;
+
+      const MIN_VISIBLE_MS = 6000;
+      const AFTER_PLAY_MS = 4000;
+      const MAX_VISIBLE_MS = 15000;
+
+      let minimumTimeCompleted = false;
+      let playStarted = false;
+      let afterPlayCompleted = false;
+      let cardRemoved = false;
+
+      function removeCard() {
+        if (cardRemoved) return;
+
+        cardRemoved = true;
+        card.classList.add("is-fading");
+        card.setAttribute("aria-hidden", "true");
+
+        window.setTimeout(function () {
+          card.remove();
+        }, 1000);
+      }
+
+      function hideCardWhenReady() {
+        if (minimumTimeCompleted && afterPlayCompleted) {
+          removeCard();
+        }
+      }
+
+      window.glmHideIntroCard = function () {
+        if (playStarted) return;
+
+        playStarted = true;
+
+        window.setTimeout(function () {
+          afterPlayCompleted = true;
+          hideCardWhenReady();
+        }, AFTER_PLAY_MS);
+      };
+
+      window.setTimeout(function () {
+        minimumTimeCompleted = true;
+        hideCardWhenReady();
+      }, MIN_VISIBLE_MS);
+
+      /*
+        Protección: si YouTube no llega a reproducirse, el cartel
+        se retira a los 15 segundos.
+      */
+      window.setTimeout(removeCard, MAX_VISIBLE_MS);
+    })();
+  </script>
+
+  <script>
+    /* Comportamiento de la cabecera superior (añadido) */
+    (function () {
+      const burger = document.getElementById("glmBurger");
+      const nav = document.getElementById("glmNav");
+      const searchBtn = document.getElementById("glmSearchBtn");
+      const searchBox = document.getElementById("glmSearchBox");
+      const searchForm = document.getElementById("glmSearchForm");
+      const query = document.getElementById("glmQuery");
+
+      if (burger && nav) {
+        burger.addEventListener("click", function () {
+          const open = nav.classList.toggle("open");
+          burger.setAttribute("aria-expanded", String(open));
+        });
+      }
+
+      if (searchBtn && searchBox) {
+        searchBtn.addEventListener("click", function () {
+          const open = searchBox.classList.toggle("open");
+          if (open && query) query.focus();
+        });
+      }
+
+      if (searchForm && query) {
+        searchForm.addEventListener("submit", function () {
+          searchForm.elements["q"].value =
+            "site:goldlabelmusic.com " + query.value;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
