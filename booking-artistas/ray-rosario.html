@@ -1765,9 +1765,10 @@ document.querySelectorAll('#contratar-form input, #contratar-form textarea').for
     // Pequeño retraso para permitir que el teclado cierre
     setTimeout(() => {
       const form = document.getElementById("contratar-form");
-      if (form) {
+      const stillInForm = form && form.contains(document.activeElement);
+      if (form && form.offsetParent !== null && !stillInForm) {
         window.scrollTo({
-          top: form.offsetTop - 20,
+          top: form.getBoundingClientRect().top + window.pageYOffset - 140,
           behavior: "smooth"
         });
       }
@@ -1776,24 +1777,12 @@ document.querySelectorAll('#contratar-form input, #contratar-form textarea').for
 });
 
 
-/* 2. Fix adicional: detectar cambios bruscos de viewport (iOS) */
+/* 2. Seguimiento de altura de viewport (sin scroll automático).
+      Antes, al ocultarse/mostrarse la barra del navegador en móvil, se disparaba
+      un scrollTo al formulario (oculto → offsetTop 0) y la página saltaba arriba. */
 let lastHeight = window.innerHeight;
-
 window.addEventListener("resize", () => {
-  const newHeight = window.innerHeight;
-
-  // Si el teclado se ha cerrado (aumenta la altura)
-  if (newHeight > lastHeight) {
-    const form = document.getElementById("contratar-form");
-    if (form) {
-      window.scrollTo({
-        top: form.offsetTop - 20,
-        behavior: "smooth"
-      });
-    }
-  }
-
-  lastHeight = newHeight;
+  lastHeight = window.innerHeight;
 });
 
 /* ============================================================
@@ -2073,6 +2062,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   .video-banner video{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block;}
   .video-banner::after{bottom:-2px;height:calc(60% + 2px);}
 }
+.rider-modal{z-index:100000;align-items:flex-start;padding:20px;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.rider-modal-content{margin:auto;box-sizing:border-box;}
+.rider-img{display:block;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);}
+.rider-close{top:4px;right:6px;width:44px;height:44px;line-height:44px;text-align:center;z-index:2;}
 </style>
 </head>
 <body>
