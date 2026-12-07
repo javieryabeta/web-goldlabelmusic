@@ -542,6 +542,60 @@
       text-align: center;
     }
 
+    /* Barra de progreso del cartel (abajo, discreta) */
+    #glm-intro-card .glm-intro-progress {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(10px, 5%, 28px);
+      width: min(72%, 340px);
+      text-align: center;
+      -webkit-transform: translateX(-50%);
+      transform: translateX(-50%);
+    }
+
+    #glm-intro-card .glm-intro-wait {
+      margin: 0 0 8px;
+      color: #cdd3e1;
+      font-size: clamp(11px, 1.4vw, 15px);
+      font-weight: 400;
+      letter-spacing: .03em;
+      line-height: 1.3;
+    }
+
+    #glm-intro-card .glm-intro-bar {
+      width: 100%;
+      height: 3px;
+      overflow: hidden;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    #glm-intro-card .glm-intro-bar span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+      background: #f4b815;
+      -webkit-transform-origin: left center;
+      transform-origin: left center;
+      -webkit-transform: scaleX(0);
+      transform: scaleX(0);
+      animation: glmBarFill 11s cubic-bezier(.15, .6, .3, 1) 1 forwards;
+    }
+
+    /* Avanza rápido al principio y se frena cerca del 90 % */
+    @keyframes glmBarFill {
+      0%   { transform: scaleX(0); }
+      100% { transform: scaleX(.9); }
+    }
+
+    /* Cuando el cartel se retira, la barra se completa */
+    #glm-intro-card.is-fading .glm-intro-bar span {
+      animation: none;
+      -webkit-transform: scaleX(1);
+      transform: scaleX(1);
+    }
+
     #glm-intro-card.is-fading {
       opacity: 0;
     }
@@ -876,7 +930,7 @@
           <div
             id="glm-intro-card"
             role="status"
-            aria-label="En directo. glm On Air. Música viva. Videoclips, estrenos y artistas.">
+            aria-label="En directo. glm On Air. Música viva. Videoclips, estrenos y artistas. La emisión empieza en unos segundos.">
 
             <div class="glm-intro-titles">
               <p class="glm-intro-name">En Directo</p>
@@ -887,6 +941,13 @@
             <p class="glm-intro-subtitle">
               Videoclips · Estrenos · Artistas
             </p>
+
+            <div class="glm-intro-progress" aria-hidden="true">
+              <p class="glm-intro-wait">
+                La emisión empieza en unos segundos…
+              </p>
+              <div class="glm-intro-bar"><span></span></div>
+            </div>
           </div>
 
           <iframe
@@ -1170,6 +1231,8 @@
     Email
   </a>
 </div>
+    </div>
+  </div>
 
   <script>
     function openShareOverlay() {
@@ -1211,23 +1274,43 @@
     /*
       PARRILLA EDITABLE
 
-      Añadir: copia una línea y cambia el enlace.
+      url:       enlace del vídeo de YouTube.
+      activo:    true para emitirlo, false para desactivarlo.
+      duracion:  duración total del vídeo en SEGUNDOS (opcional).
+
+      Si pones duracion, el vídeo empieza en un punto al azar cada vez
+      que alguien entra en la página (se dejan libres los últimos
+      10 minutos del vídeo).
+      Si no pones duracion, el vídeo empieza desde el principio.
+
+      Cómo calcular la duración en segundos:
+        horas × 3600 + minutos × 60 + segundos
+        Ejemplo: 1:02:28 = 1×3600 + 2×60 + 28 = 3748
+
+      Añadir un vídeo: copia una línea y cambia url y duracion.
       Quitar: elimina la línea.
       Desactivar temporalmente: activo: false.
+      Directos o vídeos cortos: no pongas duracion.
       Orden: mueve las líneas.
       El primer vídeo se elige al azar.
     */
 
     const GLM_ON_AIR_PLAYLIST = [
-      // Emisión - 1
-      { url: "https://youtu.be/xZy7V70qJT8", activo: true },
-      
-      // Nuestra Música Entre Amigos - Concierto
-      { url: "https://youtu.be/FQpflYKCcVE", activo: true },
+      // Emisión - 1 (1:02:28)
+      { url: "https://youtu.be/xZy7V70qJT8", activo: true, duracion: 3748 },
 
-      // Protoje TV - Directo
+      // Emisión - 2 (1:01:18)
+      { url: "https://youtu.be/KVD8FpPusks", activo: true, duracion: 3678 },
+
+      // Nuestra Música Entre Amigos - Concierto (1:30:55)
+      { url: "https://youtu.be/FQpflYKCcVE", activo: true, duracion: 5455 },
+
+      // Protoje TV - Directo (sin duracion: es un directo)
       { url: "https://www.youtube.com/live/064S1UeYN7Q", activo: false },
     ];
+
+    // Segundos finales que nunca se usan como punto de inicio (10 minutos).
+    const GLM_MARGEN_FINAL_SEGUNDOS = 600;
 
     glmWhenStable(function () {
       function extractId(value) {
@@ -1256,18 +1339,34 @@
         }
       }
 
-      const videos = [
-        ...new Set(
-          GLM_ON_AIR_PLAYLIST
-            .filter(video => video.activo !== false)
-            .map(video => extractId(video.url))
-            .filter(Boolean)
-        )
-      ];
+      // Lista de vídeos activos con su duración (sin repetidos).
+      const videos = [];
+      const seenIds = new Set();
+
+      GLM_ON_AIR_PLAYLIST.forEach(function (item) {
+        if (item.activo === false) return;
+
+        const id = extractId(item.url);
+        if (!id || seenIds.has(id)) return;
+
+        seenIds.add(id);
+        videos.push({
+          id: id,
+          duration: Number(item.duracion) || 0
+        });
+      });
 
       if (!videos.length) {
         console.warn("GLM On Air: parrilla vacía.");
         return;
+      }
+
+      // Punto de inicio al azar (en segundos enteros).
+      function randomStart(video) {
+        const usable = video.duration - GLM_MARGEN_FINAL_SEGUNDOS;
+        if (usable <= 0) return 0;
+
+        return Math.floor(Math.random() * (usable + 1));
       }
 
       const frame = document.getElementById("glmOnAirPlayer");
@@ -1342,6 +1441,13 @@
         disablekb: "0"
       });
 
+      // Inicio al azar solo para el primer vídeo que se carga.
+      const firstStart = randomStart(videos[index]);
+
+      if (firstStart > 0) {
+        params.set("start", String(firstStart));
+      }
+
       if (
         /^https?:$/.test(location.protocol) &&
         location.origin !== "null"
@@ -1351,7 +1457,7 @@
 
       frame.src =
         "https://www.youtube.com/embed/" +
-        videos[index] +
+        videos[index].id +
         "?" +
         params.toString();
 
@@ -1359,7 +1465,9 @@
         if (!playerReady || !player) return;
 
         index = (index + 1) % videos.length;
-        player.loadVideoById(videos[index]);
+
+        // Los siguientes vídeos empiezan desde el principio.
+        player.loadVideoById(videos[index].id);
       }
 
       function initialize() {
@@ -1405,7 +1513,7 @@
               console.warn(
                 "GLM On Air / YouTube:",
                 event.data,
-                videos[index]
+                videos[index].id
               );
 
               if (event.data === 153) {
@@ -1520,36 +1628,3 @@
   </script>
 
   <script>
-    /* Comportamiento de la cabecera superior (añadido) */
-    (function () {
-      const burger = document.getElementById("glmBurger");
-      const nav = document.getElementById("glmNav");
-      const searchBtn = document.getElementById("glmSearchBtn");
-      const searchBox = document.getElementById("glmSearchBox");
-      const searchForm = document.getElementById("glmSearchForm");
-      const query = document.getElementById("glmQuery");
-
-      if (burger && nav) {
-        burger.addEventListener("click", function () {
-          const open = nav.classList.toggle("open");
-          burger.setAttribute("aria-expanded", String(open));
-        });
-      }
-
-      if (searchBtn && searchBox) {
-        searchBtn.addEventListener("click", function () {
-          const open = searchBox.classList.toggle("open");
-          if (open && query) query.focus();
-        });
-      }
-
-      if (searchForm && query) {
-        searchForm.addEventListener("submit", function () {
-          searchForm.elements["q"].value =
-            "site:goldlabelmusic.com " + query.value;
-        });
-      }
-    })();
-  </script>
-</body>
-</html>
