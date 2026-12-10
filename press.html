@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Press | Gold Label Music</title>
+<meta property="og:site_name" content="Gold Label Music">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://www.goldlabelmusic.com/press.html">
+<meta property="og:title" content="Gold Label Press — Actualidad Discográfica y Lanzamientos">
+<meta property="og:description" content="Actualidad discográfica, lanzamientos, entrevistas, videoclips y crónica musical internacional de Gold Label Music.">
+<meta property="og:image" content="https://www.goldlabelmusic.com/assets/og/gold-label-music-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* CSS GLOBAL — VARIABLES, BASE, FONDOS, CABECERAS, FOOTER */
+:root {
+  --gold:#f7b500;
+  --blue:#5794ff;
+  --bg1:#0b1630;
+  --bg2:#071227;
+  --text:#ffffff;
+  --muted:#9aa3b8;
+  --accent:#f7b500;
+  --accent-light:#ffd84d;
+  --tabs-height:72px;
+}
+html,body {
+  margin:0;
+  padding:0;
+  background:#0b1630;
+  overflow-x:hidden;
+  width:100%;
+  min-width:100%;
+}
+body {
+  font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--text);
+  background-color: var(--bg1);
+}
+#app-container{
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 20px 20px;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2) 70%);
+  border-radius:16px;
+}
+
+/* MODO CINE ESCRITORIO */
+@media (min-width: 1025px) {
+  .video-banner {
+    max-height: 55vh !important;
+    overflow: hidden;
+    position: relative;
+  }
+  .video-banner video {
+    height: 55vh !important;
+    width: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+    min-height: 100%;
+    display: block;
+    position: relative;
+    top: 0;
+  }
+}
+
+#main-title{
+  font-size:28px;
+  color:var(--gold);
+  text-align:center;
+  margin:10px 0 6px;
+}
+#main-subtitle{
+  font-size:16px;
+  color:var(--blue);
+  text-align:center;
+  margin:0 0 22px;
+}
+
+/* CABECERAS — VIDEO BANNERS */
+.video-banner{
+  width:100vw;
+  max-width:100vw;
+  margin:0;
+  border-radius:0;
+  overflow:hidden;
+  display:none;
+  position:relative;
+  left:50%;
+  transform:translateX(-50%);
+  top:0;
+}
+.video-banner.show{
+  display:block !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+.video-banner video{
+  width:100%;
+  height:auto;
+  display:block;
+  aspect-ratio:16/9;
+  object-fit:cover;
+}
+.video-banner::after{
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:60%;
+  background:linear-gradient(
+    to bottom,
+    rgba(11,22,48,0) 0%,
+    rgba(11,22,48,0.6) 50%,
+    rgba(7,18,39,0.9) 85%,
+    #071227 100%
+  );
+  pointer-events:none;
+}
+
+/* BANNER LOGO — PRIVACIDAD Y COOKIES */
+.banner-logo{
+  display:block;
+  margin:0 auto;
+  max-width:200px;
+  width:100%;
+  height:auto;
+  padding:40px 0 20px;
+  object-fit:contain;
+}
+#videoBannerPrivacidad::after,
+#videoBannerCookies::after{
+  display:none !important;
+}
+
+.section{
+  display:none;
+  animation:fadeIn 0.6s ease;
+  padding-top:0;
+}
+.section.active{
+  display:block;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* TABS PRINCIPALES FIJAS */
+.tabs{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10010;
+  height: var(--tabs-height);
+  padding: 12px 14px;
+  margin-bottom: 0;
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(6px);
+  box-shadow:0 4px 18px rgba(0,0,0,0.35);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  box-sizing:border-box;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  flex:0 0 auto;
+  padding:10px 20px;
+  background:rgba(255,255,255,0.07);
+  border-radius:30px;
+  border:1px solid rgba(255,255,255,0.12);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:14px;
+  color:#cdd3e1;
+  text-decoration:none;
+  transition:background .25s ease, box-shadow .25s ease, border-color .25s ease, transform .18s ease;
+}
+.tab i{
+  color:var(--blue);
+  font-size:15px;
+}
+.tab:hover{
+  background:rgba(255,255,255,0.15);
+  border-color:rgba(255,255,255,0.25);
+  box-shadow:0 6px 14px rgba(0,0,0,0.18);
+  transform: translateY(-2px);
+}
+.tab.active{
+  background:var(--gold);
+  color:#0b1630;
+  font-weight:600;
+  border-color:rgba(0,0,0,0.12);
+  box-shadow:0 8px 18px rgba(0,0,0,0.22);
+}
+.tab.active i{
+  color:#0b1630;
+}
+.tab.tab-onair{
+  border-color:rgba(247,181,0,0.45);
+}
+.tab.tab-onair .live-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#ff3b30;
+  display:inline-block;
+  box-shadow:0 0 8px #ff3b30;
+}
+@media(max-width:1024px){
+  .tabs{
+    justify-content:flex-start;
+    padding-left:12px;
+  }
+}
+@media(max-width:768px){
+  :root { --tabs-height:64px; }
+}
+@media(max-width:480px){
+  .tab{
+    padding:8px 14px;
+    font-size:12px;
+  }
+  .tab i{
+    font-size:14px;
+  }
+}
+
+/* BARRA DE ACCIÓN SUBSTACK */
+.press-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:22px;
+  padding:12px 16px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+}
+.press-status{
+  font-size:13px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.press-status .sync-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#2ecc71;
+  display:inline-block;
+}
+.press-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.btn-substack{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:var(--gold);
+  color:#0b1630 !important;
+  font-weight:700;
+  font-size:13px;
+  padding:8px 16px;
+  border-radius:999px;
+  text-decoration:none !important;
+  border:none;
+  cursor:pointer;
+  transition:background .25s ease, transform .18s ease;
+}
+.btn-substack:hover{
+  background:var(--accent-light);
+  transform:translateY(-1px);
+}
+.btn-refresh{
+  background:rgba(255,255,255,0.08);
+  color:var(--text);
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:999px;
+  padding:8px 12px;
+  font-size:13px;
+  cursor:pointer;
+  transition:background .25s ease;
+}
+.btn-refresh:hover{
+  background:rgba(255,255,255,0.16);
+}
+
+/* GRID DE ARTÍCULOS Y EPISODIOS PRESS */
+.press-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.press-card {
+  background: linear-gradient(to bottom, rgba(25,25,25,0.92), rgba(15,15,15,0.88));
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.press-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.65);
+  border-color: rgba(247,181,0,0.35);
+}
+.press-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  position: relative;
+  background: #0d1b3a;
+  cursor: pointer;
+}
+.press-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+  display: block;
+}
+.press-card:hover .press-cover img {
+  transform: scale(1.03);
+}
+.press-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(11,22,48,0.88);
+  color: var(--gold);
+  border: 1px solid rgba(247,181,0,0.45);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.press-audio-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: var(--gold);
+  color: #0b1630;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.press-body {
+  padding: 14px 16px 6px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.press-meta {
+  font-size: 11.5px;
+  color: var(--blue);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.press-title {
+  font-size: 1.05rem;
+  color: #fff;
+  margin: 0 0 8px;
+  line-height: 1.35;
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.press-title:hover {
+  color: var(--gold);
+}
+.press-excerpt {
+  font-size: 0.88rem;
+  color: #c2c8d6;
+  margin: 0;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.press-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 15px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.press-read-link {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.press-read-link:hover {
+  color: #fff;
+}
+.boton-leer {
+  display: inline-block;
+  background: #d4af37;
+  color: #000 !important;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-decoration: none !important;
+  border: none !important;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.boton-leer:hover {
+  background: #f5d76e;
+}
+
+/* ESTADOS DE CARGA Y VACÍO */
+.press-loading, .press-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 20px;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(255,255,255,0.14);
+  border-radius: 12px;
+  color: var(--muted);
+}
+.press-loading .mini-spin {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 12px;
+  border: 3px solid rgba(247,181,0,.25);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: gml-loader-spin .85s linear infinite;
+}
+
+/* RESPONSIVE TABLET Y MÓVIL */
+@media screen and (max-width: 1024px) and (min-width: 769px) {
+  .press-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+}
+@media screen and (max-width: 768px) {
+  .press-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .press-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* MODAL LECTOR INTEGRADO DE ARTÍCULO / EPISODIO */
+.reader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 24, 0.86);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2147483646;
+}
+.reader-overlay.is-open {
+  display: flex;
+}
+.reader-modal {
+  width: min(860px, 95vw);
+  max-height: 88dvh;
+  background: var(--bg1);
+  border: 1px solid rgba(247,181,0,0.35);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+}
+.reader-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #071227;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.reader-source {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.reader-close {
+  background: rgba(255,255,255,0.08);
+  border: none;
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+.reader-close:hover {
+  background: var(--gold);
+  color: #0b1630;
+}
+.reader-content {
+  padding: 24px;
+  overflow-y: auto;
+  color: #e6eaf2;
+  line-height: 1.7;
+  font-size: 15.5px;
+}
+.reader-content h2 {
+  color: var(--gold);
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.reader-date {
+  color: var(--blue);
+  font-size: 13px;
+  margin-bottom: 18px;
+  display: block;
+}
+.reader-audio-box {
+  margin: 0 0 20px;
+  padding: 14px;
+  background: #071227;
+  border: 1px solid rgba(247,181,0,0.3);
+  border-radius: 10px;
+}
+.reader-audio-box audio {
+  width: 100%;
+  margin-top: 8px;
+}
+.reader-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.reader-body a {
+  color: var(--gold);
+}
+.reader-footer {
+  padding: 14px 20px;
+  background: #071227;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* FOOTER GLOBAL */
+.footer{
+  text-align:center;
+  margin-top:48px;
+  padding-top:24px;
+  padding-bottom:100px;
+  border-top:1px solid rgba(255,255,255,0.1);
+}
+.social-icons{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  margin-bottom:8px;
+}
+.social-icons a{
+  color:var(--blue);
+  font-size:22px;
+  text-decoration:none;
+  transition:all 0.25s ease;
+}
+.social-icons a:hover{
+  color:var(--gold);
+  transform:translateY(-2px);
+}
+.footer p{
+  font-size:12px;
+  color:var(--muted);
+  margin:4px 0;
+}
+.footer-links{
+  margin-top:20px;
+}
+.footer-links a{
+  color:var(--blue);
+  text-decoration:none;
+  font-size:12px;
+  cursor:pointer;
+}
+.footer-links a:hover{
+  color:var(--gold);
+}
+.footer-links a + a::before{
+  content:"|";
+  color:var(--blue);
+  margin:0 6px;
+}
+
+/* BOTÓN COMPARTIR + OVERLAY */
+.share-trigger{
+  background-color:#fdd835;
+  color:#000;
+  font-weight:bold;
+  padding:10px 20px;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  margin-top:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition: background 0.3s ease;
+}
+.share-trigger:hover{
+  background-color:#ffeb3b;
+  transform: scale(1.05);
+}
+.share-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+.share-modal{
+  width:92vw;
+  max-width:420px;
+  background:var(--bg1);
+  border:1px solid rgba(87,148,255,0.4);
+  border-radius:16px;
+  padding:16px;
+}
+.share-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.share-title{
+  font-size:16px;
+  color:var(--gold);
+  font-weight:700;
+}
+.share-close{
+  background:transparent;
+  border:none;
+  color:var(--muted);
+  font-size:20px;
+  cursor:pointer;
+}
+.share-grid{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:8px;
+}
+.share-grid a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  color:#0b1630;
+  font-weight:700;
+  background:var(--gold);
+  padding:10px 12px;
+  border-radius:10px;
+}
+.share-grid a:hover{
+  background:#ffd84d;
+}
+.tab:focus,
+.share-trigger:focus,
+.share-close:focus,
+a:focus{
+  outline:2px solid var(--gold);
+  outline-offset:3px;
+}
+
+/* MÓDULO PRIVACIDAD Y COOKIES */
+#section-privacidad.section-policy,
+#section-cookies.section-policy{
+  padding-top:40px;
+  position:relative;
+  z-index:0;
+  overflow:visible;
+}
+#section-privacidad .policy-container,
+#section-cookies .cookies-container{
+  max-width:900px;
+  margin:20px auto;
+  color:#fff;
+  font-size:14px;
+  line-height:1.7;
+  background:var(--bg2);
+  padding:20px;
+  border-radius:8px;
+}
+#section-privacidad .footer.no-border,
+#section-cookies .footer.no-border{
+  border-top:none !important;
+  padding-top:0 !important;
+  margin-top:40px;
+  margin-bottom:0;
+  padding-bottom:0;
+  display:flex;
+  justify-content:center;
+}
+#section-privacidad h1,
+#section-cookies h1{
+  color:var(--gold);
+}
+#section-privacidad h2,
+#section-cookies h2{
+  color:var(--blue);
+}
+
+/* Título de sección oculto visualmente pero accesible */
+.section-title {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* TRANSICIÓN DE CARGA GOLD LABEL MUSIC */
+#gml-page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg2, #071227);
+  color: var(--text, #fff);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .45s ease, visibility .45s ease;
+}
+#gml-page-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#gml-page-loader .gml-loader-spinner {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  border: 3px solid rgba(247,181,0,.25);
+  border-top-color: var(--gold, #f7b500);
+  border-radius: 50%;
+  animation: gml-loader-spin .85s linear infinite;
+}
+#gml-page-loader .gml-loader-text {
+  margin: 0;
+  color: var(--gold, #f7b500);
+  font: 500 16px/1.4 Arial, sans-serif;
+  text-align: center;
+}
+@keyframes gml-loader-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gml-page-loader,
+  #gml-page-loader .gml-loader-spinner { transition: none; animation: none; }
+}
+</style>
+
+<style id="glm-header-css">
+:root{--glm-header-h:64px;}
+@media (max-width:768px){:root{--glm-header-h:56px;}}
+.glmtop-header{position:fixed;top:0;left:0;right:0;z-index:10020;height:var(--glm-header-h);box-sizing:border-box;background:#000;color:#fff;font-family:Lato,Arial,sans-serif;}
+.glmtop-bar{display:flex;align-items:center;gap:14px;height:100%;box-sizing:border-box;padding:0 20px;}
+.glmtop-burger,.glmtop-search-btn{padding:8px;border:0;background:none;color:#fff;line-height:0;cursor:pointer;}
+.glmtop-burger{display:none;}
+.glmtop-logo{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;}
+.glmtop-logo img{width:auto;height:44px;}
+.glmtop-logo span{font-size:22px;font-weight:300;}
+.glmtop-menu{display:flex;gap:26px;margin-left:auto;}
+.glmtop-menu a{color:#cfcfe6;font-size:15px;text-decoration:none;}
+.glmtop-menu a:hover{color:#fff;}
+.glmtop-menu a.active{color:#fff;font-weight:700;}
+.glmtop-search-btn{margin-left:8px;}
+.glmtop-searchbox{position:absolute;top:100%;right:0;left:0;display:none;box-sizing:border-box;padding:10px 20px;background:#0b0b10;}
+.glmtop-searchbox.open{display:block;}
+.glmtop-searchbox form{display:flex;gap:8px;}
+.glmtop-searchbox input[type="search"]{flex:1;min-width:0;padding:10px 14px;border:1px solid #333;border-radius:999px;background:#15151c;color:#fff;font-size:16px;}
+.glmtop-searchbox button{padding:10px 18px;border:0;border-radius:999px;background:#f5b800;color:#000;font-weight:700;cursor:pointer;}
+@media (max-width:768px){
+  .glmtop-bar{gap:10px;padding:0 12px;}
+  .glmtop-burger{display:block;}
+  .glmtop-logo span{display:none;}
+  .glmtop-logo img{height:38px;}
+  .glmtop-search-btn{margin-left:auto;}
+  .glmtop-menu{position:absolute;top:100%;left:0;right:0;display:none;flex-direction:column;gap:0;margin:0;border-top:1px solid #222;background:#000;}
+  .glmtop-menu.open{display:flex;}
+  .glmtop-menu a{padding:16px 24px;border-bottom:1px solid #1a1a1a;font-size:17px;}
+}
+.tabs{top:var(--glm-header-h,0px);}
+.video-banner{margin-top:calc(var(--glm-header-h,0px) + var(--tabs-height));}
+</style>
+</head>
+<body>
+
+<header class="glmtop-header">
+  <div class="glmtop-bar">
+    <button type="button" class="glmtop-burger" id="glmBurger" aria-label="Menú" aria-expanded="false" aria-controls="glmMenu">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+
+    <a class="glmtop-logo" href="/" target="_top">
+      <img src="https://i.postimg.cc/J7drPcSV/Gold-Label-Music-transp.png" alt="Gold Label Music">
+      <span>Gold Label Music</span>
+    </a>
+
+    <nav class="glmtop-menu" id="glmMenu" aria-label="Menú del sitio">
+      <a href="/" target="_top">Inicio</a>
+      <a href="/booking.html" target="_top">Booking</a>
+      <a href="/radio.html" target="_top">Radio</a>
+      <a href="/press.html" target="_top" class="active">Press</a>
+      <a href="/glm-on-air.html" target="_top">glm On Air</a>
+    </nav>
+
+    <button type="button" class="glmtop-search-btn" id="glmSearchBtn" aria-label="Buscar">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+  </div>
+
+  <div class="glmtop-searchbox" id="glmSearchBox">
+    <form action="https://www.google.com/search" method="get" target="_blank" id="glmSearchForm">
+      <input type="hidden" name="q" value="">
+      <input type="search" id="glmQuery" placeholder="Buscar en Gold Label Music" aria-label="Buscar">
+      <button type="submit">Buscar</button>
+    </form>
+  </div>
+</header>
+
+<div id="gml-page-loader" role="status" aria-live="polite">
+  <div class="gml-loader-spinner" aria-hidden="true"></div>
+  <p class="gml-loader-text">Sincronizando Gold Label Press…</p>
+</div>
+
+<!-- VIDEO BANNERS (CABECERAS) -->
+<div id="videoBannerPress" class="video-banner show">
+  <video autoplay muted loop playsinline>
+    <source src="https://assets.mixkit.co/videos/14108/14108-720.mp4" type="video/mp4">
+    Tu navegador no soporta video HTML5.
+  </video>
+</div>
+
+<div id="videoBannerPrivacidad" class="video-banner">
+  <img src="https://i.postimg.cc/j29NzMYR/Gold_Label_Music_logo.png" class="banner-logo" alt="Gold Label Music">
+</div>
+
+<div id="videoBannerCookies" class="video-banner">
+  <img src="https://i.postimg.cc/j29NzMYR/Gold_Label_Music_logo.png" class="banner-logo" alt="Gold Label Music">
+</div>
+
+<h1 id="main-title">Gold Label Press</h1>
+<h2 id="main-subtitle">Actualidad Discográfica · Lanzamientos · Crónica Musical Internacional</h2>
+
+<!-- TABS DE CATEGORÍAS CONECTADAS A SUBSTACK -->
+<div class="tabs" role="tablist">
+  <div class="tab active" role="tab" data-feed="inicio" onclick="selectPressFeed('inicio', this)">
+    <i class="fas fa-newspaper"></i> Inicio
+  </div>
+  <div class="tab" role="tab" data-feed="lanzamientos" onclick="selectPressFeed('lanzamientos', this)">
+    <i class="fas fa-compact-disc"></i> Lanzamientos
+  </div>
+  <div class="tab" role="tab" data-feed="artistas" onclick="selectPressFeed('artistas', this)">
+    <i class="fas fa-microphone-alt"></i> Artistas
+  </div>
+  <div class="tab" role="tab" data-feed="videoclips" onclick="selectPressFeed('videoclips', this)">
+    <i class="fas fa-film"></i> Videoclips
+  </div>
+  <div class="tab" role="tab" data-feed="radio-y-podcast" onclick="selectPressFeed('radio-y-podcast', this)">
+    <i class="fas fa-podcast"></i> Radio y Pódcast
+  </div>
+  <div class="tab" role="tab" data-feed="sello" onclick="selectPressFeed('sello', this)">
+    <i class="fas fa-crown"></i> Sello
+  </div>
+  <div class="tab" role="tab" data-feed="actualidad" onclick="selectPressFeed('actualidad', this)">
+    <i class="fas fa-globe-europe"></i> Actualidad
+  </div>
+  <a class="tab tab-onair" href="/glm-on-air.html" target="_top">
+    <span class="live-dot" aria-hidden="true"></span> glm On Air
+  </a>
+</div>
+
+<div id="app-container">
+
+  <!-- SECCIÓN PRINCIPAL FEED PRESS -->
+  <section id="section-press" class="section active" role="tabpanel" aria-labelledby="Gold Label Press">
+    <h3 class="section-title">Publicaciones de Gold Label Press</h3>
+
+    <div class="press-toolbar">
+      <div class="press-status" id="pressStatus">
+        <span class="sync-dot"></span>
+        <span>Conectado en tiempo real con <strong>goldlabelpress.substack.com</strong></span>
+      </div>
+      <div class="press-actions">
+        <button type="button" class="btn-refresh" onclick="forceReloadPress()" title="Actualizar publicaciones ahora">
+          <i class="fas fa-sync-alt"></i> Actualizar
+        </button>
+        <a href="https://goldlabelpress.substack.com" target="_blank" rel="noopener noreferrer" class="btn-substack">
+          <i class="fas fa-envelope-open-text"></i> Suscribirse gratis
+        </a>
+      </div>
+    </div>
+
+    <div id="pressGrid" class="press-grid">
+      <div class="press-loading">
+        <div class="mini-spin"></div>
+        <p>Cargando publicaciones desde Gold Label Press…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÓDULO PRIVACIDAD -->
+  <section id="section-privacidad" class="section section-policy" role="tabpanel" aria-labelledby="Privacidad">
+    <div class="policy-container">
+      <h1>POLÍTICA DE PRIVACIDAD</h1>
+      <h2>Protección de datos personales</h2>
+      <p>En Gold Label Music respetamos su privacidad y protegemos sus datos personales conforme a la normativa aplicable.</p>
+      <ul>
+        <li><strong>Responsable:</strong> Gold Label Music · contacto: info@goldlabelmusic.com</li>
+        <li><strong>Datos que tratamos:</strong> nombre, correo electrónico, información de navegación y uso del sitio.</li>
+        <li><strong>Finalidades:</strong> responder consultas, gestionar contenidos y comunicaciones, análisis estadístico y mejora del servicio.</li>
+        <li><strong>Legitimación:</strong> consentimiento del usuario y/o interés legítimo.</li>
+        <li><strong>Cesiones:</strong> no se ceden datos a terceros salvo obligación legal o proveedores necesarios (alojamiento, analítica, embeds de terceros como Substack, iVoox, YouTube, Facebook, Instagram).</li>
+        <li><strong>Conservación:</strong> durante el tiempo necesario para las finalidades y según obligaciones legales.</li>
+        <li><strong>Derechos:</strong> acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad.</li>
+        <li><strong>Ejercicio de derechos:</strong> escribiendo a <a href="mailto:info@goldlabelmusic.com">info@goldlabelmusic.com</a> indicando su solicitud.</li>
+        <li><strong>Seguridad:</strong> aplicamos medidas técnicas y organizativas para proteger sus datos.</li>
+      </ul>
+      <p>Al usar este sitio, usted acepta esta Política de Privacidad.</p>
+      <div class="footer no-border">
+        <div class="footer-links">
+          <a role="button" onclick="showLegalSection('press')">Cerrar y volver a Press</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÓDULO COOKIES -->
+  <section id="section-cookies" class="section section-policy" role="tabpanel" aria-labelledby="Cookies">
+    <div class="cookies-container">
+      <h1>POLÍTICA DE COOKIES</h1>
+      <h2>Uso de cookies en este sitio</h2>
+      <p>Este sitio utiliza cookies y tecnologías similares para mejorar la experiencia del usuario, analizar el uso y mostrar contenidos embebidos.</p>
+      <ul>
+        <li><strong>Qué son:</strong> archivos que se guardan en su dispositivo al visitar el sitio.</li>
+        <li><strong>Tipos que usamos:</strong> técnicas (funcionamiento del sitio), analíticas (estadísticas de uso), y de terceros (Substack, iVoox, YouTube, Facebook, Instagram) que pueden establecer sus propias cookies.</li>
+        <li><strong>Gestión:</strong> puede desactivar o eliminar las cookies desde la configuración de su navegador. Algunas funciones pueden verse afectadas.</li>
+        <li><strong>Consentimiento:</strong> al continuar navegando, usted consiente el uso de cookies según esta política.</li>
+        <li><strong>Más información:</strong> puede contactarnos en <a href="mailto:info@goldlabelmusic.com">info@goldlabelmusic.com</a>.</li>
+      </ul>
+      <p>Las cookies de terceros se rigen por las políticas de dichos proveedores.</p>
+      <div class="footer no-border">
+        <div class="footer-links">
+          <a role="button" onclick="showLegalSection('press')">Cerrar y volver a Press</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div> <!-- /#app-container -->
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<div class="footer">
+  <div class="social-icons">
+    <a href="https://www.facebook.com/GoldLabelSelloDigital" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a href="https://www.instagram.com/goldlabelsellodigital" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.tiktok.com/@goldlabelmusicdigital" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+    <a href="https://www.youtube.com/@goldlabelmusic" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+    <a href="https://www.goldlabelmusic.com/" target="_blank" rel="noopener noreferrer" aria-label="Sitio web"><i class="fas fa-globe"></i></a>
+  </div>
+
+  <button class="share-trigger" type="button" onclick="openShareOverlay()" aria-label="Compartir todo">
+    <i class="fas fa-share-alt"></i> Compartir todo
+  </button>
+
+  <p><a href="mailto:info@goldlabelmusic.com" style="color:var(--muted);text-decoration:none;">info@goldlabelmusic.com</a></p>
+  <p>© 2026 Gold Label Music</p>
+
+  <div class="footer-links">
+    <a role="button" onclick="showLegalSection('privacidad'); window.scrollTo({top: 0, behavior: 'smooth'});">Política de Privacidad</a>
+    <a role="button" onclick="showLegalSection('cookies'); window.scrollTo({top: 0, behavior: 'smooth'});">Política de Cookies</a>
+  </div>
+</div>
+
+<!-- MODAL LECTOR DE ARTÍCULO / PÓDCAST -->
+<div id="readerOverlay" class="reader-overlay" aria-hidden="true">
+  <div class="reader-modal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-header">
+      <span class="reader-source" id="readerBadge">GOLD LABEL PRESS</span>
+      <button type="button" class="reader-close" onclick="closeReader()" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="reader-content">
+      <h2 id="readerTitle"></h2>
+      <span class="reader-date" id="readerDate"></span>
+      <div id="readerAudioContainer"></div>
+      <div class="reader-body" id="readerBody"></div>
+    </div>
+    <div class="reader-footer">
+      <button type="button" class="btn-refresh" onclick="closeReader()">Cerrar lectura</button>
+      <a id="readerExternalLink" href="https://goldlabelpress.substack.com" target="_blank" rel="noopener noreferrer" class="btn-substack">
+        Abrir en Gold Label Press <i class="fas fa-external-link-alt"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMPARTIR -->
+<div id="share-overlay" class="share-overlay" aria-hidden="true">
+  <div class="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="share-header">
+      <div id="share-title" class="share-title">Compartir Gold Label Press</div>
+      <button class="share-close" type="button" aria-label="Cerrar" onclick="closeShareOverlay()">&times;</button>
+    </div>
+    <div class="share-grid">
+      <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.goldlabelmusic.com/press.html" target="_blank" rel="noopener noreferrer">
+        <i class="fab fa-facebook-f"></i> Facebook
+      </a>
+      <a href="https://twitter.com/intent/tweet?url=https://www.goldlabelmusic.com/press.html&text=Descubre%20Gold%20Label%20Press" target="_blank" rel="noopener noreferrer">
+        <i class="fab fa-x-twitter"></i> X (Twitter)
+      </a>
+      <a href="https://api.whatsapp.com/send?text=Descubre%20Gold%20Label%20Press%20https://www.goldlabelmusic.com/press.html" target="_blank" rel="noopener noreferrer">
+        <i class="fab fa-whatsapp"></i> WhatsApp
+      </a>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://www.goldlabelmusic.com/press.html" target="_blank" rel="noopener noreferrer">
+        <i class="fab fa-linkedin-in"></i> LinkedIn
+      </a>
+      <a href="mailto:?subject=Gold%20Label%20Press&body=Descubre%20Gold%20Label%20Press%20en%20https://www.goldlabelmusic.com/press.html">
+        <i class="fas fa-envelope"></i> Email
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* CONFIGURACIÓN DE FEEDS DE GOLD LABEL PRESS (SUBSTACK) */
+const SUBSTACK_BASE = 'https://goldlabelpress.substack.com';
+const FALLBACK_COVER = 'https://i.postimg.cc/j29NzMYR/Gold_Label_Music_logo.png';
+
+const PRESS_FEEDS = {
+  'inicio': {
+    label: 'Inicio',
+    title: 'Gold Label Press',
+    subtitle: 'Actualidad Discográfica · Lanzamientos · Crónica Musical Internacional',
+    rss: SUBSTACK_BASE + '/feed',
+    webUrl: SUBSTACK_BASE
+  },
+  'lanzamientos': {
+    label: 'Lanzamientos',
+    title: 'Lanzamientos',
+    subtitle: 'Estrenos, Singles y Álbumes del Sello',
+    rss: SUBSTACK_BASE + '/feed/tag/lanzamientos',
+    webUrl: SUBSTACK_BASE + '/t/lanzamientos'
+  },
+  'artistas': {
+    label: 'Artistas',
+    title: 'Artistas',
+    subtitle: 'Biografías, Trayectorias y Roster Oficial',
+    rss: SUBSTACK_BASE + '/feed/tag/artistas',
+    webUrl: SUBSTACK_BASE + '/t/artistas'
+  },
+  'videoclips': {
+    label: 'Videoclips',
+    title: 'Videoclips',
+    subtitle: 'Producciones Audiovisuales Oficiales',
+    rss: SUBSTACK_BASE + '/feed/tag/videoclips',
+    webUrl: SUBSTACK_BASE + '/t/videoclips'
+  },
+  'radio-y-podcast': {
+    label: 'Radio y Pódcast',
+    title: 'Radio y Pódcast',
+    subtitle: 'Entrevistas y Programas de Gold Label Radio',
+    rss: SUBSTACK_BASE + '/feed/tag/radio-y-podcast',
+    webUrl: SUBSTACK_BASE + '/t/radio-y-podcast'
+  },
+  'sello': {
+    label: 'Sello',
+    title: 'El Sello',
+    subtitle: 'Noticias Corporativas, Distribución y Alianzas',
+    rss: SUBSTACK_BASE + '/feed/tag/sello',
+    webUrl: SUBSTACK_BASE + '/t/sello'
+  },
+  'actualidad': {
+    label: 'Actualidad',
+    title: 'Actualidad Musical',
+    subtitle: 'Crónica Internacional e Industria Discográfica',
+    rss: SUBSTACK_BASE + '/feed/tag/actualidad',
+    webUrl: SUBSTACK_BASE + '/t/actualidad'
+  }
+};
+
+let currentFeedKey = 'inicio';
+let currentItemsCache = [];
+
+function formatSpanishDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  }).toUpperCase();
+}
+
+function stripHtml(html) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html || '';
+  return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+}
+
+function extractFirstImage(html) {
+  if (!html) return '';
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match ? match[1] : '';
+}
+
+function parseXmlFeed(xmlText, categoryLabel) {
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(xmlText, 'text/xml');
+  if (xml.querySelector('parsererror')) return null;
+
+  const items = Array.from(xml.querySelectorAll('item'));
+  return items.map(item => {
+    const title = item.querySelector('title')?.textContent?.trim() || 'Sin título';
+    const link = item.querySelector('link')?.textContent?.trim() || SUBSTACK_BASE;
+    const pubDate = item.querySelector('pubDate')?.textContent?.trim() || '';
+    const description = item.querySelector('description')?.textContent || '';
+    const contentEncoded = item.getElementsByTagNameNS('*', 'encoded')[0]?.textContent || description;
+    const enclosure = item.querySelector('enclosure');
+    const enclosureUrl = enclosure?.getAttribute('url') || '';
+    const enclosureType = enclosure?.getAttribute('type') || '';
+
+    let image = '';
+    if (enclosureUrl && enclosureType.startsWith('image/')) {
+      image = enclosureUrl;
+    }
+    if (!image) {
+      const mediaContent = item.getElementsByTagNameNS('*', 'content')[0] || item.getElementsByTagNameNS('*', 'thumbnail')[0];
+      if (mediaContent) image = mediaContent.getAttribute('url') || '';
+    }
+    if (!image) {
+      image = extractFirstImage(contentEncoded) || extractFirstImage(description) || FALLBACK_COVER;
+    }
+
+    const isAudio = enclosureType.startsWith('audio/') || /\.mp3(\?|$)/i.test(enclosureUrl) || /episodio\s+\d+/i.test(title);
+    const audioUrl = (enclosureType.startsWith('audio/') || /\.mp3(\?|$)/i.test(enclosureUrl)) ? enclosureUrl : '';
+
+    return {
+      title,
+      link,
+      pubDate,
+      excerpt: stripHtml(description) || stripHtml(contentEncoded),
+      contentHtml: contentEncoded || description,
+      image,
+      isAudio,
+      audioUrl,
+      category: categoryLabel
+    };
+  });
+}
+
+async function fetchFeedItems(feedConfig, bypassCache = false) {
+  const cacheKey = 'glm_press_feed_' + feedConfig.rss;
+  if (!bypassCache) {
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) {
+          return parsed.items;
+        }
+      }
+    } catch (e) {}
+  }
+
+  let items = null;
+
+  /* 1. Intento vía AllOrigins (XML íntegro de Substack) */
+  try {
+    const res = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(feedConfig.rss));
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.contents) {
+        items = parseXmlFeed(data.contents, feedConfig.label);
+      }
+    }
+  } catch (e) {}
+
+  /* 2. Respaldo automático vía rss2json */
+  if (!items || items.length === 0) {
+    try {
+      const res2 = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedConfig.rss));
+      if (res2.ok) {
+        const json = await res2.json();
+        if (json.status === 'ok' && Array.isArray(json.items)) {
+          items = json.items.map(it => {
+            const audioUrl = (it.enclosure && it.enclosure.link && (it.enclosure.type?.startsWith('audio/') || /\.mp3/i.test(it.enclosure.link)))
+              ? it.enclosure.link : '';
+            return {
+              title: it.title || 'Sin título',
+              link: it.link || feedConfig.webUrl,
+              pubDate: it.pubDate || '',
+              excerpt: stripHtml(it.description || it.content),
+              contentHtml: it.content || it.description || '',
+              image: it.thumbnail || extractFirstImage(it.content) || extractFirstImage(it.description) || FALLBACK_COVER,
+              isAudio: Boolean(audioUrl) || /episodio\s+\d+/i.test(it.title || ''),
+              audioUrl,
+              category: feedConfig.label
+            };
+          });
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (items && items.length > 0) {
+    try {
+      sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items }));
+    } catch (e) {}
+  }
+
+  return items || [];
+}
+
+function renderPressCards(items, feedConfig) {
+  const grid = document.getElementById('pressGrid');
+  const statusEl = document.getElementById('pressStatus');
+  currentItemsCache = items;
+
+  if (!items || items.length === 0) {
+    grid.innerHTML = `
+      <div class="press-empty">
+        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones etiquetadas en <strong>${feedConfig.label}</strong></p>
+        <p style="margin-bottom:16px;">En cuanto publiques o etiquetes una entrada en Gold Label Press con esta categoría, aparecerá aquí automáticamente.</p>
+        <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="btn-substack">Ver sección en Gold Label Press</a>
+      </div>
+    `;
+    if (statusEl) {
+      statusEl.innerHTML = `<span class="sync-dot"></span><span>Sección <strong>${feedConfig.label}</strong> sincronizada con Substack</span>`;
+    }
+    return;
+  }
+
+  grid.innerHTML = items.map((item, index) => {
+    const dateFormatted = formatSpanishDate(item.pubDate);
+    const badgeText = item.isAudio ? 'Radio / Pódcast' : item.category;
+    const actionText = item.isAudio ? 'Escuchar' : 'Leer artículo';
+    return `
+      <article class="press-card">
+        <div class="press-cover" onclick="openReader(${index})">
+          <img src="${item.image}" alt="${item.title.replace(/"/g, '&quot;')}" loading="lazy" onerror="this.src='${FALLBACK_COVER}'">
+          <span class="press-badge">${badgeText}</span>
+          ${item.isAudio ? '<span class="press-audio-badge"><i class="fas fa-headphones"></i> Audio</span>' : ''}
+        </div>
+        <div class="press-body">
+          <div class="press-meta">${dateFormatted ? dateFormatted + ' · ' : ''}GOLD LABEL PRESS</div>
+          <h4 class="press-title" onclick="openReader(${index})">${item.title}</h4>
+          <p class="press-excerpt">${item.excerpt}</p>
+        </div>
+        <div class="press-footer">
+          <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="press-read-link">Ver en Substack ↗</a>
+          <button type="button" class="boton-leer" onclick="openReader(${index})">${actionText}</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  if (statusEl) {
+    statusEl.innerHTML = `<span class="sync-dot"></span><span>Mostrando <strong>${items.length}</strong> publicaciones de <strong>${feedConfig.label}</strong></span>`;
+  }
+}
+
+async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
+  const feedConfig = PRESS_FEEDS[feedKey] || PRESS_FEEDS['inicio'];
+  currentFeedKey = feedKey;
+
+  /* Volver de Privacidad/Cookies si estaban abiertas */
+  showLegalSection('press');
+
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  if (tabEl) {
+    tabEl.classList.add('active');
+  } else {
+    const autoTab = document.querySelector(`.tabs .tab[data-feed="${feedKey}"]`);
+    if (autoTab) autoTab.classList.add('active');
+  }
+
+  const titleEl = document.getElementById('main-title');
+  const subtitleEl = document.getElementById('main-subtitle');
+  if (titleEl) titleEl.textContent = feedConfig.title;
+  if (subtitleEl) subtitleEl.textContent = feedConfig.subtitle;
+
+  const grid = document.getElementById('pressGrid');
+  grid.innerHTML = `
+    <div class="press-loading">
+      <div class="mini-spin"></div>
+      <p>Cargando ${feedConfig.label} desde Gold Label Press…</p>
+    </div>
+  `;
+
+  const items = await fetchFeedItems(feedConfig, bypassCache);
+  renderPressCards(items, feedConfig);
+}
+
+function forceReloadPress() {
+  selectPressFeed(currentFeedKey, null, true);
+}
+
+/* LECTOR INTEGRADO EN MODAL */
+function openReader(index) {
+  const item = currentItemsCache[index];
+  if (!item) return;
+
+  const overlay = document.getElementById('readerOverlay');
+  document.getElementById('readerBadge').textContent = (item.isAudio ? 'GOLD LABEL RADIO · ' : 'GOLD LABEL PRESS · ') + item.category.toUpperCase();
+  document.getElementById('readerTitle').textContent = item.title;
+  document.getElementById('readerDate').textContent = formatSpanishDate(item.pubDate) || 'GOLD LABEL PRESS';
+  document.getElementById('readerExternalLink').href = item.link;
+
+  const audioBox = document.getElementById('readerAudioContainer');
+  if (item.audioUrl) {
+    audioBox.innerHTML = `
+      <div class="reader-audio-box">
+        <div style="font-size:13px;color:var(--gold);font-weight:700;"><i class="fas fa-headphones"></i> Reproducir episodio ahora</div>
+        <audio controls preload="none" src="${item.audioUrl}"></audio>
+      </div>
+    `;
+  } else {
+    audioBox.innerHTML = '';
+  }
+
+  document.getElementById('readerBody').innerHTML = item.contentHtml || `<p>${item.excerpt}</p>`;
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReader() {
+  const overlay = document.getElementById('readerOverlay');
+  if (!overlay) return;
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.getElementById('readerAudioContainer').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+/* NAVEGACIÓN PRIVACIDAD Y COOKIES */
+function showLegalSection(name) {
+  const sections = ['press', 'privacidad', 'cookies'];
+  sections.forEach(s => {
+    const el = document.getElementById('section-' + s);
+    if (el) el.classList.remove('active');
+  });
+  const target = document.getElementById('section-' + name);
+  if (target) target.classList.add('active');
+
+  const bannerPress = document.getElementById('videoBannerPress');
+  const bannerPriv = document.getElementById('videoBannerPrivacidad');
+  const bannerCook = document.getElementById('videoBannerCookies');
+  const title = document.getElementById('main-title');
+  const subtitle = document.getElementById('main-subtitle');
+
+  if (bannerPress) bannerPress.classList.toggle('show', name === 'press');
+  if (bannerPriv) bannerPriv.classList.toggle('show', name === 'privacidad');
+  if (bannerCook) bannerCook.classList.toggle('show', name === 'cookies');
+
+  if (title) title.style.display = (name === 'press') ? '' : 'none';
+  if (subtitle) subtitle.style.display = (name === 'press') ? '' : 'none';
+}
+
+/* OVERLAY COMPARTIR */
+function openShareOverlay(){
+  var overlay = document.getElementById('share-overlay');
+  if(!overlay) return;
+  overlay.style.display = 'flex';
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeShareOverlay(){
+  var overlay = document.getElementById('share-overlay');
+  if(!overlay) return;
+  overlay.style.display = 'none';
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  /* Cargar portada inicial de Gold Label Press */
+  const hashTag = window.location.hash.replace('#', '').toLowerCase();
+  const initialKey = PRESS_FEEDS[hashTag] ? hashTag : 'inicio';
+  selectPressFeed(initialKey);
+
+  /* Cerrar modales al hacer clic fuera o pulsar Escape */
+  const shareOverlay = document.getElementById('share-overlay');
+  if (shareOverlay) {
+    shareOverlay.addEventListener('click', function(e){
+      if (e.target === shareOverlay) closeShareOverlay();
+    });
+  }
+  const readerOverlay = document.getElementById('readerOverlay');
+  if (readerOverlay) {
+    readerOverlay.addEventListener('click', function(e){
+      if (e.target === readerOverlay) closeReader();
+    });
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      closeShareOverlay();
+      closeReader();
+    }
+  });
+});
+
+/* LOADER INICIAL */
+(function () {
+  const loader = document.getElementById('gml-page-loader');
+  if (!loader) return;
+  let hidden = false;
+  function hideLoader() {
+    if (hidden) return;
+    hidden = true;
+    loader.classList.add('is-hidden');
+    window.setTimeout(function () { loader.remove(); }, 520);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hideLoader, 180), { once: true });
+  } else {
+    setTimeout(hideLoader, 180);
+  }
+  window.setTimeout(hideLoader, 4000);
+})();
+
+/* MENÚ Y BUSCADOR SUPERIOR */
+(function () {
+  const burger = document.getElementById("glmBurger");
+  const menu = document.getElementById("glmMenu");
+  const searchBtn = document.getElementById("glmSearchBtn");
+  const searchBox = document.getElementById("glmSearchBox");
+  const searchForm = document.getElementById("glmSearchForm");
+  const query = document.getElementById("glmQuery");
+
+  if (burger && menu) {
+    burger.addEventListener("click", function () {
+      const open = menu.classList.toggle("open");
+      burger.setAttribute("aria-expanded", String(open));
+    });
+  }
+  if (searchBtn && searchBox) {
+    searchBtn.addEventListener("click", function () {
+      const open = searchBox.classList.toggle("open");
+      if (open && query) query.focus();
+    });
+  }
+  if (searchForm && query) {
+    searchForm.addEventListener("submit", function () {
+      searchForm.elements["q"].value = "site:goldlabelmusic.com " + query.value;
+    });
+  }
+})();
+</script>
+</body>
+</html>
