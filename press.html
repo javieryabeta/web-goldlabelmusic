@@ -140,14 +140,14 @@ body {
 
 .section{
   display:none;
-  animation:fadeIn 0.45s ease;
+  animation:fadeIn 0.35s ease;
   padding-top:0;
 }
 .section.active{
   display:block;
 }
 @keyframes fadeIn{
-  from{opacity:0;transform:translateY(8px);}
+  from{opacity:0;transform:translateY(6px);}
   to{opacity:1;transform:translateY(0);}
 }
 
@@ -188,7 +188,7 @@ body {
   font-size:14px;
   color:#cdd3e1;
   text-decoration:none;
-  transition:background .25s ease, box-shadow .25s ease, border-color .25s ease, transform .18s ease;
+  transition:background .2s ease, box-shadow .2s ease, border-color .2s ease, transform .18s ease;
 }
 .tab i{
   color:var(--blue);
@@ -320,7 +320,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   min-width: 0;
 }
 .press-card:hover {
@@ -341,7 +341,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.35s ease;
+  transition: transform 0.3s ease;
   display: block;
 }
 .press-card:hover .press-cover img {
@@ -441,7 +441,7 @@ body {
   text-decoration: none !important;
   border: none !important;
   cursor: pointer;
-  transition: 0.3s;
+  transition: 0.25s;
   white-space: nowrap;
 }
 .boton-leer:hover {
@@ -1128,65 +1128,77 @@ a:focus{
 </div>
 
 <script>
-/* CONFIGURACIÓN DE FEEDS DE GOLD LABEL PRESS (SUBSTACK) */
+/* CONFIGURACIÓN CENTRALIZADA: UNA SOLA DESCARGA DEL FEED PRINCIPAL + FILTRO LOCAL */
 const SUBSTACK_BASE = 'https://goldlabelpress.substack.com';
+const MAIN_RSS_URL = SUBSTACK_BASE + '/feed';
 const FALLBACK_COVER = 'https://i.postimg.cc/j29NzMYR/Gold_Label_Music_logo.png';
+const CACHE_KEY = 'glm_press_all_items_v2';
+const CACHE_TTL_MS = 3 * 60 * 1000;
 
-const PRESS_FEEDS = {
+const PRESS_TABS = {
   'inicio': {
     label: 'Inicio',
     title: 'Gold Label Press',
     subtitle: 'Actualidad Discográfica · Lanzamientos · Crónica Musical Internacional',
-    rss: SUBSTACK_BASE + '/feed',
     webUrl: SUBSTACK_BASE
   },
   'artistas': {
     label: 'Artistas',
     title: 'Artistas',
     subtitle: 'Biografías, Trayectorias y Roster Oficial',
-    rss: SUBSTACK_BASE + '/feed/tag/artistas',
-    webUrl: SUBSTACK_BASE + '/t/artistas'
+    webUrl: SUBSTACK_BASE + '/t/artistas',
+    keys: ['artistas', 'artista', 'entrevista', 'biografia', 'biografía', 'roster']
   },
   'lanzamientos': {
     label: 'Lanzamientos',
     title: 'Lanzamientos',
     subtitle: 'Estrenos, Singles y Álbumes del Sello',
-    rss: SUBSTACK_BASE + '/feed/tag/lanzamientos',
-    webUrl: SUBSTACK_BASE + '/t/lanzamientos'
+    webUrl: SUBSTACK_BASE + '/t/lanzamientos',
+    keys: ['lanzamientos', 'lanzamiento', 'single', 'album', 'álbum', 'estreno', 'ep']
   },
   'videoclips': {
     label: 'Videoclips',
     title: 'Videoclips',
     subtitle: 'Producciones Audiovisuales Oficiales',
-    rss: SUBSTACK_BASE + '/feed/tag/videoclips',
-    webUrl: SUBSTACK_BASE + '/t/videoclips'
+    webUrl: SUBSTACK_BASE + '/t/videoclips',
+    keys: ['videoclips', 'videoclip', 'video oficial', 'vídeo oficial', 'clip']
   },
   'radio-y-podcast': {
     label: 'Radio y Pódcast',
     title: 'Radio y Pódcast',
     subtitle: 'Entrevistas y Programas de Gold Label Radio',
-    rss: SUBSTACK_BASE + '/feed/tag/radio-y-podcast',
-    webUrl: SUBSTACK_BASE + '/t/radio-y-podcast'
+    webUrl: SUBSTACK_BASE + '/t/radio-y-podcast',
+    keys: ['radio y podcast', 'radio y pódcast', 'podcast', 'pódcast', 'radio', 'episodio']
   },
   'sello': {
     label: 'Sello',
     title: 'El Sello',
     subtitle: 'Noticias Corporativas, Distribución y Alianzas',
-    rss: SUBSTACK_BASE + '/feed/tag/sello',
-    webUrl: SUBSTACK_BASE + '/t/sello'
+    webUrl: SUBSTACK_BASE + '/t/sello',
+    keys: ['sello', 'distribucion', 'distribución', 'gold label music', 'alianza']
   },
   'actualidad': {
     label: 'Actualidad',
     title: 'Actualidad Musical',
     subtitle: 'Crónica Internacional e Industria Discográfica',
-    rss: SUBSTACK_BASE + '/feed/tag/actualidad',
-    webUrl: SUBSTACK_BASE + '/t/actualidad'
+    webUrl: SUBSTACK_BASE + '/t/actualidad',
+    keys: ['actualidad', 'cronica', 'crónica', 'noticia', 'noticias', 'industria']
   }
 };
 
+let allFeedItems = [];
 let currentFeedKey = 'inicio';
 let currentItemsCache = [];
-const CACHE_TTL_MS = 2 * 60 * 1000;
+let isFetchingMainFeed = false;
+
+function normalizeText(str) {
+  return (str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function formatSpanishDate(dateStr) {
   if (!dateStr) return '';
@@ -1221,6 +1233,17 @@ function getTagByLocalName(parent, localName) {
   return null;
 }
 
+function getAllTagsByLocalName(parent, localName) {
+  const result = [];
+  if (!parent) return result;
+  const nodes = parent.getElementsByTagName('*');
+  for (let i = 0; i < nodes.length; i++) {
+    const name = nodes[i].localName || nodes[i].nodeName.split(':').pop();
+    if (name === localName) result.push(nodes[i].textContent?.trim() || '');
+  }
+  return result.filter(Boolean);
+}
+
 function extractXmlCover(item, contentHtml, descriptionHtml) {
   const enclosure = item.querySelector('enclosure');
   const encUrl = enclosure?.getAttribute('url') || '';
@@ -1250,7 +1273,7 @@ function extractXmlCover(item, contentHtml, descriptionHtml) {
   return extractFirstImage(contentHtml) || extractFirstImage(descriptionHtml) || FALLBACK_COVER;
 }
 
-function parseXmlFeed(xmlText, categoryLabel) {
+function parseXmlItems(xmlText) {
   const parser = new DOMParser();
   const xml = parser.parseFromString(xmlText, 'text/xml');
   if (xml.querySelector('parsererror')) return null;
@@ -1263,6 +1286,7 @@ function parseXmlFeed(xmlText, categoryLabel) {
     const description = item.querySelector('description')?.textContent || '';
     const encodedNode = getTagByLocalName(item, 'encoded');
     const contentEncoded = encodedNode?.textContent || description;
+    const categories = getAllTagsByLocalName(item, 'category');
 
     const enclosure = item.querySelector('enclosure');
     const enclosureUrl = enclosure?.getAttribute('url') || '';
@@ -1281,42 +1305,59 @@ function parseXmlFeed(xmlText, categoryLabel) {
       image,
       isAudio,
       audioUrl,
-      category: categoryLabel
+      categories
     };
   });
 }
 
-function clearFeedCache(rssUrl) {
+function readCachedMainFeed() {
   try {
-    sessionStorage.removeItem('glm_press_feed_' + rssUrl);
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Date.now() - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.items) && parsed.items.length > 0) {
+      return parsed.items;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function writeCachedMainFeed(items) {
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items }));
   } catch (e) {}
 }
 
-async function fetchFeedItems(feedConfig, bypassCache = false) {
-  const cacheKey = 'glm_press_feed_' + feedConfig.rss;
+function clearCachedMainFeed() {
+  try {
+    sessionStorage.removeItem(CACHE_KEY);
+  } catch (e) {}
+}
+
+async function loadMainFeed(bypassCache = false) {
+  if (isFetchingMainFeed) return allFeedItems;
+  if (!bypassCache && allFeedItems.length > 0) return allFeedItems;
+
   if (bypassCache) {
-    clearFeedCache(feedConfig.rss);
+    clearCachedMainFeed();
   } else {
-    try {
-      const cached = sessionStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Date.now() - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.items)) {
-          return parsed.items;
-        }
-      }
-    } catch (e) {}
+    const cached = readCachedMainFeed();
+    if (cached) {
+      allFeedItems = cached;
+      return allFeedItems;
+    }
   }
 
+  isFetchingMainFeed = true;
   let items = null;
 
-  /* 1. Consulta rápida vía rss2json (conserva thumbnail y enclosure) */
+  /* 1. Intento vía rss2json */
   try {
     const bust = bypassCache ? '&_t=' + Date.now() : '';
-    const resJson = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedConfig.rss) + bust);
+    const resJson = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(MAIN_RSS_URL) + bust);
     if (resJson.ok) {
       const json = await resJson.json();
-      if (json.status === 'ok' && Array.isArray(json.items)) {
+      if (json.status === 'ok' && Array.isArray(json.items) && json.items.length > 0) {
         items = json.items.map(it => {
           const encLink = it.enclosure?.link || '';
           const encType = (it.enclosure?.type || '').toLowerCase();
@@ -1326,43 +1367,68 @@ async function fetchFeedItems(feedConfig, bypassCache = false) {
             : (extractFirstImage(it.content) || extractFirstImage(it.description) || FALLBACK_COVER);
           return {
             title: it.title || 'Sin título',
-            link: it.link || feedConfig.webUrl,
+            link: it.link || SUBSTACK_BASE,
             pubDate: it.pubDate || '',
             excerpt: stripHtml(it.description || it.content),
             contentHtml: it.content || it.description || '',
             image: thumb,
             isAudio: Boolean(audioUrl) || /episodio\s+\d+/i.test(it.title || ''),
             audioUrl,
-            category: feedConfig.label
+            categories: Array.isArray(it.categories) ? it.categories : []
           };
         });
       }
     }
   } catch (e) {}
 
-  /* 2. Respaldo directo al XML completo vía AllOrigins (lee itunes:image y media:thumbnail) */
+  /* 2. Respaldo directo XML vía AllOrigins */
   if (!items || items.length === 0) {
     try {
-      const resXml = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(feedConfig.rss));
+      const resXml = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(MAIN_RSS_URL));
       if (resXml.ok) {
         const data = await resXml.json();
         if (data && data.contents) {
-          items = parseXmlFeed(data.contents, feedConfig.label);
+          items = parseXmlItems(data.contents);
         }
       }
     } catch (e) {}
   }
 
+  isFetchingMainFeed = false;
+
   if (items && items.length > 0) {
-    try {
-      sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items }));
-    } catch (e) {}
+    allFeedItems = items;
+    writeCachedMainFeed(items);
   }
 
-  return items || [];
+  return allFeedItems;
 }
 
-function renderPressCards(items, feedConfig) {
+function filterItemsForTab(items, feedKey) {
+  if (feedKey === 'inicio') return items;
+
+  const tabCfg = PRESS_TABS[feedKey];
+  if (!tabCfg || !Array.isArray(tabCfg.keys)) return items;
+
+  const normKeys = tabCfg.keys.map(k => normalizeText(k));
+
+  return items.filter(item => {
+    const normCats = (item.categories || []).map(c => normalizeText(c));
+    const matchesCategory = normCats.some(cat =>
+      normKeys.some(key => cat === key || cat.includes(key))
+    );
+    if (matchesCategory) return true;
+
+    if (feedKey === 'radio-y-podcast' && item.isAudio) {
+      return true;
+    }
+
+    const haystack = normalizeText(item.title + ' ' + item.excerpt);
+    return normKeys.some(key => key.length >= 4 && haystack.includes(key));
+  });
+}
+
+function renderPressCards(items, feedConfig, feedKey) {
   const grid = document.getElementById('pressGrid');
   const statusEl = document.getElementById('pressStatus');
   currentItemsCache = items;
@@ -1370,20 +1436,20 @@ function renderPressCards(items, feedConfig) {
   if (!items || items.length === 0) {
     grid.innerHTML = `
       <div class="press-empty">
-        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones en <strong>${feedConfig.label}</strong></p>
-        <p style="margin-bottom:16px;">Cuando publiques o etiquetes entradas en Gold Label Press con esta sección, aparecerán aquí automáticamente.</p>
+        <p style="font-size:16px;color:#fff;margin-bottom:8px;">No hay publicaciones coincidentes en <strong>${feedConfig.label}</strong></p>
+        <p style="margin-bottom:16px;">Asegúrate de asignar la etiqueta <strong>${feedConfig.label}</strong> a tus entradas en Substack o consulta esta sección directamente.</p>
         <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="btn-substack">Ver sección en Gold Label Press</a>
       </div>
     `;
     if (statusEl) {
-      statusEl.innerHTML = `<span class="sync-dot"></span><span>Sección <strong>${feedConfig.label}</strong> sincronizada con Substack</span>`;
+      statusEl.innerHTML = `<span class="sync-dot"></span><span>Sección <strong>${feedConfig.label}</strong> · 0 entradas</span>`;
     }
     return;
   }
 
   grid.innerHTML = items.map((item, index) => {
     const dateFormatted = formatSpanishDate(item.pubDate);
-    const badgeText = item.isAudio ? 'Radio / Pódcast' : item.category;
+    const badgeText = item.isAudio ? 'Radio / Pódcast' : (feedKey === 'inicio' ? (item.categories?.[0] || 'Gold Label Press') : feedConfig.label);
     const actionText = item.isAudio ? 'Escuchar' : 'Leer artículo';
     const safeImg = (item.image || FALLBACK_COVER).replace(/"/g, '&quot;');
     const safeTitle = item.title.replace(/"/g, '&quot;');
@@ -1408,12 +1474,12 @@ function renderPressCards(items, feedConfig) {
   }).join('');
 
   if (statusEl) {
-    statusEl.innerHTML = `<span class="sync-dot"></span><span>Mostrando <strong>${items.length}</strong> publicaciones de <strong>${feedConfig.label}</strong></span>`;
+    statusEl.innerHTML = `<span class="sync-dot"></span><span>Mostrando <strong>${items.length}</strong> publicaciones en <strong>${feedConfig.label}</strong></span>`;
   }
 }
 
 async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
-  const feedConfig = PRESS_FEEDS[feedKey] || PRESS_FEEDS['inicio'];
+  const feedConfig = PRESS_TABS[feedKey] || PRESS_TABS['inicio'];
   currentFeedKey = feedKey;
 
   showLegalSection('press');
@@ -1431,16 +1497,24 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
   if (titleEl) titleEl.textContent = feedConfig.title;
   if (subtitleEl) subtitleEl.textContent = feedConfig.subtitle;
 
+  /* Si ya tenemos los artículos cargados y no pedimos forzar recarga, filtramos al instante */
+  if (!bypassCache && allFeedItems.length > 0) {
+    const filteredInstant = filterItemsForTab(allFeedItems, feedKey);
+    renderPressCards(filteredInstant, feedConfig, feedKey);
+    return;
+  }
+
   const grid = document.getElementById('pressGrid');
   grid.innerHTML = `
     <div class="press-loading">
       <div class="mini-spin"></div>
-      <p>Cargando ${feedConfig.label} desde Gold Label Press…</p>
+      <p>Cargando publicaciones desde Gold Label Press…</p>
     </div>
   `;
 
-  const items = await fetchFeedItems(feedConfig, bypassCache);
-  renderPressCards(items, feedConfig);
+  const masterItems = await loadMainFeed(bypassCache);
+  const filtered = filterItemsForTab(masterItems, feedKey);
+  renderPressCards(filtered, feedConfig, feedKey);
 }
 
 function forceReloadPress() {
@@ -1453,7 +1527,8 @@ function openReader(index) {
   if (!item) return;
 
   const overlay = document.getElementById('readerOverlay');
-  document.getElementById('readerBadge').textContent = (item.isAudio ? 'GOLD LABEL RADIO · ' : 'GOLD LABEL PRESS · ') + item.category.toUpperCase();
+  const catLabel = item.categories?.[0] || PRESS_TABS[currentFeedKey]?.label || 'PRESS';
+  document.getElementById('readerBadge').textContent = (item.isAudio ? 'GOLD LABEL RADIO · ' : 'GOLD LABEL PRESS · ') + catLabel.toUpperCase();
   document.getElementById('readerTitle').textContent = item.title;
   document.getElementById('readerDate').textContent = formatSpanishDate(item.pubDate) || 'GOLD LABEL PRESS';
   document.getElementById('readerExternalLink').href = item.link;
@@ -1534,19 +1609,19 @@ function closeShareOverlay(){
     if (hidden) return;
     hidden = true;
     loader.classList.add('is-hidden');
-    window.setTimeout(function () { loader.remove(); }, 360);
+    window.setTimeout(function () { loader.remove(); }, 350);
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(hideLoader, 60), { once: true });
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hideLoader, 50), { once: true });
   } else {
-    setTimeout(hideLoader, 60);
+    setTimeout(hideLoader, 50);
   }
-  window.setTimeout(hideLoader, 1800);
+  window.setTimeout(hideLoader, 1500);
 })();
 
 document.addEventListener('DOMContentLoaded', function(){
   const hashTag = window.location.hash.replace('#', '').toLowerCase();
-  const initialKey = PRESS_FEEDS[hashTag] ? hashTag : 'inicio';
+  const initialKey = PRESS_TABS[hashTag] ? hashTag : 'inicio';
   selectPressFeed(initialKey);
 
   const shareOverlay = document.getElementById('share-overlay');
