@@ -140,14 +140,14 @@ body {
 
 .section{
   display:none;
-  animation:fadeIn 0.6s ease;
+  animation:fadeIn 0.45s ease;
   padding-top:0;
 }
 .section.active{
   display:block;
 }
 @keyframes fadeIn{
-  from{opacity:0;transform:translateY(10px);}
+  from{opacity:0;transform:translateY(8px);}
   to{opacity:1;transform:translateY(0);}
 }
 
@@ -305,7 +305,7 @@ body {
   background:rgba(255,255,255,0.16);
 }
 
-/* GRID DE ARTÍCULOS Y EPISODIOS PRESS */
+/* GRID DE ARTÍCULOS Y EPISODIOS PRESS — 3 COLS ESCRITORIO */
 .press-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -321,6 +321,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  min-width: 0;
 }
 .press-card:hover {
   transform: translateY(-4px);
@@ -417,6 +418,7 @@ body {
   padding: 12px 16px 15px;
   margin-top: 8px;
   border-top: 1px solid rgba(255,255,255,0.06);
+  gap: 8px;
 }
 .press-read-link {
   font-size: 0.85rem;
@@ -440,6 +442,7 @@ body {
   border: none !important;
   cursor: pointer;
   transition: 0.3s;
+  white-space: nowrap;
 }
 .boton-leer:hover {
   background: #f5d76e;
@@ -465,7 +468,7 @@ body {
   animation: gml-loader-spin .85s linear infinite;
 }
 
-/* RESPONSIVE TABLET Y MÓVIL */
+/* RESPONSIVE TABLET Y MÓVIL — MÍNIMO 2 COLUMNAS EN MÓVIL */
 @media screen and (max-width: 1024px) and (min-width: 769px) {
   .press-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -473,9 +476,46 @@ body {
   }
 }
 @media screen and (max-width: 768px) {
+  #app-container {
+    padding: 0 10px 20px;
+  }
   .press-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .press-badge,
+  .press-audio-badge {
+    font-size: 9.5px;
+    padding: 3px 7px;
+  }
+  .press-body {
+    padding: 10px 10px 4px;
+  }
+  .press-meta {
+    font-size: 10px;
+  }
+  .press-title {
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+  }
+  .press-excerpt {
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+  .press-footer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 10px 10px;
+    gap: 6px;
+  }
+  .press-read-link {
+    font-size: 0.74rem;
+    text-align: center;
+  }
+  .boton-leer {
+    text-align: center;
+    font-size: 0.76rem;
+    padding: 5px 8px;
   }
   .press-toolbar {
     flex-direction: column;
@@ -783,7 +823,7 @@ a:focus{
   color: var(--text, #fff);
   opacity: 1;
   visibility: visible;
-  transition: opacity .45s ease, visibility .45s ease;
+  transition: opacity .35s ease, visibility .35s ease;
 }
 #gml-page-loader.is-hidden {
   opacity: 0;
@@ -907,16 +947,16 @@ a:focus{
 <h1 id="main-title">Gold Label Press</h1>
 <h2 id="main-subtitle">Actualidad Discográfica · Lanzamientos · Crónica Musical Internacional</h2>
 
-<!-- TABS DE CATEGORÍAS CONECTADAS A SUBSTACK -->
+<!-- TABS DE CATEGORÍAS EN EL ORDEN EXACTO DE SUBSTACK -->
 <div class="tabs" role="tablist">
   <div class="tab active" role="tab" data-feed="inicio" onclick="selectPressFeed('inicio', this)">
     <i class="fas fa-newspaper"></i> Inicio
   </div>
-  <div class="tab" role="tab" data-feed="lanzamientos" onclick="selectPressFeed('lanzamientos', this)">
-    <i class="fas fa-compact-disc"></i> Lanzamientos
-  </div>
   <div class="tab" role="tab" data-feed="artistas" onclick="selectPressFeed('artistas', this)">
     <i class="fas fa-microphone-alt"></i> Artistas
+  </div>
+  <div class="tab" role="tab" data-feed="lanzamientos" onclick="selectPressFeed('lanzamientos', this)">
+    <i class="fas fa-compact-disc"></i> Lanzamientos
   </div>
   <div class="tab" role="tab" data-feed="videoclips" onclick="selectPressFeed('videoclips', this)">
     <i class="fas fa-film"></i> Videoclips
@@ -944,7 +984,7 @@ a:focus{
     <div class="press-toolbar">
       <div class="press-status" id="pressStatus">
         <span class="sync-dot"></span>
-        <span>Conectado en tiempo real con <strong>goldlabelpress.substack.com</strong></span>
+        <span>Sincronizado con <strong>goldlabelpress.substack.com</strong></span>
       </div>
       <div class="press-actions">
         <button type="button" class="btn-refresh" onclick="forceReloadPress()" title="Actualizar publicaciones ahora">
@@ -1100,19 +1140,19 @@ const PRESS_FEEDS = {
     rss: SUBSTACK_BASE + '/feed',
     webUrl: SUBSTACK_BASE
   },
-  'lanzamientos': {
-    label: 'Lanzamientos',
-    title: 'Lanzamientos',
-    subtitle: 'Estrenos, Singles y Álbumes del Sello',
-    rss: SUBSTACK_BASE + '/feed/tag/lanzamientos',
-    webUrl: SUBSTACK_BASE + '/t/lanzamientos'
-  },
   'artistas': {
     label: 'Artistas',
     title: 'Artistas',
     subtitle: 'Biografías, Trayectorias y Roster Oficial',
     rss: SUBSTACK_BASE + '/feed/tag/artistas',
     webUrl: SUBSTACK_BASE + '/t/artistas'
+  },
+  'lanzamientos': {
+    label: 'Lanzamientos',
+    title: 'Lanzamientos',
+    subtitle: 'Estrenos, Singles y Álbumes del Sello',
+    rss: SUBSTACK_BASE + '/feed/tag/lanzamientos',
+    webUrl: SUBSTACK_BASE + '/t/lanzamientos'
   },
   'videoclips': {
     label: 'Videoclips',
@@ -1146,6 +1186,7 @@ const PRESS_FEEDS = {
 
 let currentFeedKey = 'inicio';
 let currentItemsCache = [];
+const CACHE_TTL_MS = 2 * 60 * 1000;
 
 function formatSpanishDate(dateStr) {
   if (!dateStr) return '';
@@ -1166,8 +1207,47 @@ function stripHtml(html) {
 
 function extractFirstImage(html) {
   if (!html) return '';
-  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  const match = html.match(/<img[^>]+(?:src|data-src)=["']([^"']+)["']/i);
   return match ? match[1] : '';
+}
+
+function getTagByLocalName(parent, localName) {
+  if (!parent) return null;
+  const nodes = parent.getElementsByTagName('*');
+  for (let i = 0; i < nodes.length; i++) {
+    const name = nodes[i].localName || nodes[i].nodeName.split(':').pop();
+    if (name === localName) return nodes[i];
+  }
+  return null;
+}
+
+function extractXmlCover(item, contentHtml, descriptionHtml) {
+  const enclosure = item.querySelector('enclosure');
+  const encUrl = enclosure?.getAttribute('url') || '';
+  const encType = (enclosure?.getAttribute('type') || '').toLowerCase();
+  if (encUrl && encType.startsWith('image/')) return encUrl;
+
+  const itunesImg = getTagByLocalName(item, 'image');
+  if (itunesImg) {
+    const href = itunesImg.getAttribute('href') || itunesImg.getAttribute('url') || itunesImg.textContent?.trim();
+    if (href) return href;
+  }
+
+  const mediaThumb = getTagByLocalName(item, 'thumbnail');
+  if (mediaThumb) {
+    const thumbUrl = mediaThumb.getAttribute('url') || mediaThumb.textContent?.trim();
+    if (thumbUrl) return thumbUrl;
+  }
+
+  const mediaContent = getTagByLocalName(item, 'content');
+  if (mediaContent) {
+    const mUrl = mediaContent.getAttribute('url') || '';
+    const mMedium = (mediaContent.getAttribute('medium') || '').toLowerCase();
+    const mType = (mediaContent.getAttribute('type') || '').toLowerCase();
+    if (mUrl && (mMedium === 'image' || mType.startsWith('image/'))) return mUrl;
+  }
+
+  return extractFirstImage(contentHtml) || extractFirstImage(descriptionHtml) || FALLBACK_COVER;
 }
 
 function parseXmlFeed(xmlText, categoryLabel) {
@@ -1181,23 +1261,14 @@ function parseXmlFeed(xmlText, categoryLabel) {
     const link = item.querySelector('link')?.textContent?.trim() || SUBSTACK_BASE;
     const pubDate = item.querySelector('pubDate')?.textContent?.trim() || '';
     const description = item.querySelector('description')?.textContent || '';
-    const contentEncoded = item.getElementsByTagNameNS('*', 'encoded')[0]?.textContent || description;
+    const encodedNode = getTagByLocalName(item, 'encoded');
+    const contentEncoded = encodedNode?.textContent || description;
+
     const enclosure = item.querySelector('enclosure');
     const enclosureUrl = enclosure?.getAttribute('url') || '';
-    const enclosureType = enclosure?.getAttribute('type') || '';
+    const enclosureType = (enclosure?.getAttribute('type') || '').toLowerCase();
 
-    let image = '';
-    if (enclosureUrl && enclosureType.startsWith('image/')) {
-      image = enclosureUrl;
-    }
-    if (!image) {
-      const mediaContent = item.getElementsByTagNameNS('*', 'content')[0] || item.getElementsByTagNameNS('*', 'thumbnail')[0];
-      if (mediaContent) image = mediaContent.getAttribute('url') || '';
-    }
-    if (!image) {
-      image = extractFirstImage(contentEncoded) || extractFirstImage(description) || FALLBACK_COVER;
-    }
-
+    const image = extractXmlCover(item, contentEncoded, description);
     const isAudio = enclosureType.startsWith('audio/') || /\.mp3(\?|$)/i.test(enclosureUrl) || /episodio\s+\d+/i.test(title);
     const audioUrl = (enclosureType.startsWith('audio/') || /\.mp3(\?|$)/i.test(enclosureUrl)) ? enclosureUrl : '';
 
@@ -1215,14 +1286,22 @@ function parseXmlFeed(xmlText, categoryLabel) {
   });
 }
 
+function clearFeedCache(rssUrl) {
+  try {
+    sessionStorage.removeItem('glm_press_feed_' + rssUrl);
+  } catch (e) {}
+}
+
 async function fetchFeedItems(feedConfig, bypassCache = false) {
   const cacheKey = 'glm_press_feed_' + feedConfig.rss;
-  if (!bypassCache) {
+  if (bypassCache) {
+    clearFeedCache(feedConfig.rss);
+  } else {
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) {
+        if (Date.now() - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.items)) {
           return parsed.items;
         }
       }
@@ -1231,39 +1310,44 @@ async function fetchFeedItems(feedConfig, bypassCache = false) {
 
   let items = null;
 
-  /* 1. Intento vía AllOrigins (XML íntegro de Substack) */
+  /* 1. Consulta rápida vía rss2json (conserva thumbnail y enclosure) */
   try {
-    const res = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(feedConfig.rss));
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.contents) {
-        items = parseXmlFeed(data.contents, feedConfig.label);
+    const bust = bypassCache ? '&_t=' + Date.now() : '';
+    const resJson = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedConfig.rss) + bust);
+    if (resJson.ok) {
+      const json = await resJson.json();
+      if (json.status === 'ok' && Array.isArray(json.items)) {
+        items = json.items.map(it => {
+          const encLink = it.enclosure?.link || '';
+          const encType = (it.enclosure?.type || '').toLowerCase();
+          const audioUrl = (encLink && (encType.startsWith('audio/') || /\.mp3(\?|$)/i.test(encLink))) ? encLink : '';
+          const thumb = (it.thumbnail && it.thumbnail.trim())
+            ? it.thumbnail.trim()
+            : (extractFirstImage(it.content) || extractFirstImage(it.description) || FALLBACK_COVER);
+          return {
+            title: it.title || 'Sin título',
+            link: it.link || feedConfig.webUrl,
+            pubDate: it.pubDate || '',
+            excerpt: stripHtml(it.description || it.content),
+            contentHtml: it.content || it.description || '',
+            image: thumb,
+            isAudio: Boolean(audioUrl) || /episodio\s+\d+/i.test(it.title || ''),
+            audioUrl,
+            category: feedConfig.label
+          };
+        });
       }
     }
   } catch (e) {}
 
-  /* 2. Respaldo automático vía rss2json */
+  /* 2. Respaldo directo al XML completo vía AllOrigins (lee itunes:image y media:thumbnail) */
   if (!items || items.length === 0) {
     try {
-      const res2 = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedConfig.rss));
-      if (res2.ok) {
-        const json = await res2.json();
-        if (json.status === 'ok' && Array.isArray(json.items)) {
-          items = json.items.map(it => {
-            const audioUrl = (it.enclosure && it.enclosure.link && (it.enclosure.type?.startsWith('audio/') || /\.mp3/i.test(it.enclosure.link)))
-              ? it.enclosure.link : '';
-            return {
-              title: it.title || 'Sin título',
-              link: it.link || feedConfig.webUrl,
-              pubDate: it.pubDate || '',
-              excerpt: stripHtml(it.description || it.content),
-              contentHtml: it.content || it.description || '',
-              image: it.thumbnail || extractFirstImage(it.content) || extractFirstImage(it.description) || FALLBACK_COVER,
-              isAudio: Boolean(audioUrl) || /episodio\s+\d+/i.test(it.title || ''),
-              audioUrl,
-              category: feedConfig.label
-            };
-          });
+      const resXml = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(feedConfig.rss));
+      if (resXml.ok) {
+        const data = await resXml.json();
+        if (data && data.contents) {
+          items = parseXmlFeed(data.contents, feedConfig.label);
         }
       }
     } catch (e) {}
@@ -1286,8 +1370,8 @@ function renderPressCards(items, feedConfig) {
   if (!items || items.length === 0) {
     grid.innerHTML = `
       <div class="press-empty">
-        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones etiquetadas en <strong>${feedConfig.label}</strong></p>
-        <p style="margin-bottom:16px;">En cuanto publiques o etiquetes una entrada en Gold Label Press con esta categoría, aparecerá aquí automáticamente.</p>
+        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones en <strong>${feedConfig.label}</strong></p>
+        <p style="margin-bottom:16px;">Cuando publiques o etiquetes entradas en Gold Label Press con esta sección, aparecerán aquí automáticamente.</p>
         <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="btn-substack">Ver sección en Gold Label Press</a>
       </div>
     `;
@@ -1301,10 +1385,12 @@ function renderPressCards(items, feedConfig) {
     const dateFormatted = formatSpanishDate(item.pubDate);
     const badgeText = item.isAudio ? 'Radio / Pódcast' : item.category;
     const actionText = item.isAudio ? 'Escuchar' : 'Leer artículo';
+    const safeImg = (item.image || FALLBACK_COVER).replace(/"/g, '&quot;');
+    const safeTitle = item.title.replace(/"/g, '&quot;');
     return `
       <article class="press-card">
         <div class="press-cover" onclick="openReader(${index})">
-          <img src="${item.image}" alt="${item.title.replace(/"/g, '&quot;')}" loading="lazy" onerror="this.src='${FALLBACK_COVER}'">
+          <img src="${safeImg}" alt="${safeTitle}" loading="eager" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_COVER}'">
           <span class="press-badge">${badgeText}</span>
           ${item.isAudio ? '<span class="press-audio-badge"><i class="fas fa-headphones"></i> Audio</span>' : ''}
         </div>
@@ -1330,7 +1416,6 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
   const feedConfig = PRESS_FEEDS[feedKey] || PRESS_FEEDS['inicio'];
   currentFeedKey = feedKey;
 
-  /* Volver de Privacidad/Cookies si estaban abiertas */
   showLegalSection('press');
 
   document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
@@ -1440,13 +1525,30 @@ function closeShareOverlay(){
   document.body.style.overflow = '';
 }
 
+/* LOADER INICIAL RÁPIDO */
+(function () {
+  const loader = document.getElementById('gml-page-loader');
+  if (!loader) return;
+  let hidden = false;
+  function hideLoader() {
+    if (hidden) return;
+    hidden = true;
+    loader.classList.add('is-hidden');
+    window.setTimeout(function () { loader.remove(); }, 360);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hideLoader, 60), { once: true });
+  } else {
+    setTimeout(hideLoader, 60);
+  }
+  window.setTimeout(hideLoader, 1800);
+})();
+
 document.addEventListener('DOMContentLoaded', function(){
-  /* Cargar portada inicial de Gold Label Press */
   const hashTag = window.location.hash.replace('#', '').toLowerCase();
   const initialKey = PRESS_FEEDS[hashTag] ? hashTag : 'inicio';
   selectPressFeed(initialKey);
 
-  /* Cerrar modales al hacer clic fuera o pulsar Escape */
   const shareOverlay = document.getElementById('share-overlay');
   if (shareOverlay) {
     shareOverlay.addEventListener('click', function(e){
@@ -1466,25 +1568,6 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   });
 });
-
-/* LOADER INICIAL */
-(function () {
-  const loader = document.getElementById('gml-page-loader');
-  if (!loader) return;
-  let hidden = false;
-  function hideLoader() {
-    if (hidden) return;
-    hidden = true;
-    loader.classList.add('is-hidden');
-    window.setTimeout(function () { loader.remove(); }, 520);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(hideLoader, 180), { once: true });
-  } else {
-    setTimeout(hideLoader, 180);
-  }
-  window.setTimeout(hideLoader, 4000);
-})();
 
 /* MENÚ Y BUSCADOR SUPERIOR */
 (function () {
