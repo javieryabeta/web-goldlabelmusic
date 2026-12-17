@@ -232,7 +232,7 @@ body {
   }
 }
 
-/* BARRA DE ACCIÓN SUBSTACK */
+/* BARRA DE ACCIÓN SUBSTACK + FILTRO AÑO/MES */
 .press-toolbar{
   display:flex;
   justify-content:space-between;
@@ -262,7 +262,21 @@ body {
 .press-actions{
   display:flex;
   align-items:center;
+  flex-wrap:wrap;
   gap:10px;
+}
+.press-filter-select{
+  background:rgba(11,22,48,0.9);
+  color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:999px;
+  padding:7px 14px;
+  font-size:13px;
+  cursor:pointer;
+  outline:none;
+}
+.press-filter-select:focus{
+  border-color:var(--gold);
 }
 .btn-substack{
   display:inline-flex;
@@ -297,7 +311,7 @@ body {
   background:rgba(255,255,255,0.16);
 }
 
-/* GRID DE ARTÍCULOS PRESS — 3 COLS ESCRITORIO */
+/* GRID DE ARTÍCULOS PRESS — 3 COLS × 3 FILAS (9 INICIALES) */
 .press-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -424,6 +438,42 @@ body {
 }
 .boton-leer:hover {
   background: #f5d76e;
+}
+
+/* PAGINACIÓN Y ENLACE AL ARCHIVO COMPLETO EN SUBSTACK */
+.press-pagination {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.btn-load-more {
+  background: rgba(247,181,0,0.12);
+  color: var(--gold);
+  border: 1px solid rgba(247,181,0,0.5);
+  border-radius: 999px;
+  padding: 10px 26px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.btn-load-more:hover {
+  background: var(--gold);
+  color: #0b1630;
+  transform: translateY(-1px);
+}
+.archive-link {
+  font-size: 13px;
+  color: var(--blue);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.archive-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
 }
 
 /* ESTADOS DE CARGA Y VACÍO */
@@ -913,7 +963,7 @@ a:focus{
 <h1 id="main-title">Artistas</h1>
 <h2 id="main-subtitle">Biografías, Trayectorias y Roster Oficial</h2>
 
-<!-- TABS DE CATEGORÍAS (SIN INICIO) -->
+<!-- TABS DE CATEGORÍAS -->
 <div class="tabs" role="tablist">
   <div class="tab active" role="tab" data-feed="artistas" onclick="selectPressFeed('artistas', this)">
     <i class="fas fa-microphone-alt"></i> Artistas
@@ -941,6 +991,9 @@ a:focus{
         <span>Sincronizado con <strong>goldlabelpress.substack.com</strong></span>
       </div>
       <div class="press-actions">
+        <select id="periodFilter" class="press-filter-select" aria-label="Filtrar por mes y año" onchange="onPeriodChange(this.value)">
+          <option value="all">Todos los periodos</option>
+        </select>
         <button type="button" class="btn-refresh" onclick="forceReloadPress()" title="Actualizar publicaciones ahora">
           <i class="fas fa-sync-alt"></i> Actualizar
         </button>
@@ -956,6 +1009,8 @@ a:focus{
         <p>Cargando publicaciones desde Gold Label Press…</p>
       </div>
     </div>
+
+    <div id="pressPagination" class="press-pagination"></div>
   </section>
 
   <!-- MÓDULO PRIVACIDAD -->
@@ -1081,12 +1136,13 @@ a:focus{
 </div>
 
 <script>
-/* CONFIGURACIÓN DE SECCIONES (SIN INICIO, SIN PÓDCAST) */
+/* CONFIGURACIÓN DE SECCIONES Y PAGINACIÓN (3×3 = 9 ARTÍCULOS POR BLOQUE) */
 const SUBSTACK_BASE = 'https://goldlabelpress.substack.com';
 const MAIN_RSS_URL = SUBSTACK_BASE + '/feed';
 const FALLBACK_COVER = 'https://i.postimg.cc/j29NzMYR/Gold_Label_Music_logo.png';
-const CACHE_KEY = 'glm_press_all_items_v5';
+const CACHE_KEY = 'glm_press_all_items_v6';
 const CACHE_TTL_MS = 2 * 60 * 1000;
+const PAGE_SIZE = 9;
 
 const PRESS_TABS = {
   'artistas': {
@@ -1121,6 +1177,8 @@ const PRESS_TABS = {
 
 let allFeedItems = [];
 let currentFeedKey = 'artistas';
+let currentPeriod = 'all';
+let visibleCount = PAGE_SIZE;
 let currentItemsCache = [];
 let isFetchingMainFeed = false;
 
@@ -1131,6 +1189,23 @@ function normalizeTag(str) {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function getPeriodKey(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return '';
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
+
+function getPeriodLabel(periodKey) {
+  if (!periodKey || !periodKey.includes('-')) return periodKey;
+  const [year, month] = periodKey.split('-');
+  const d = new Date(Number(year), Number(month) - 1, 1);
+  const label = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 function formatSpanishDate(dateStr) {
@@ -1244,6 +1319,7 @@ function parseXmlItems(xmlText) {
       title,
       link,
       pubDate,
+      periodKey: getPeriodKey(pubDate),
       excerpt: stripHtml(description) || stripHtml(contentEncoded),
       contentHtml: contentEncoded || description,
       image,
@@ -1310,6 +1386,7 @@ async function loadMainFeed(bypassCache = false) {
             title: it.title || 'Sin título',
             link: it.link || SUBSTACK_BASE,
             pubDate: it.pubDate || '',
+            periodKey: getPeriodKey(it.pubDate || ''),
             excerpt: stripHtml(it.description || it.content),
             contentHtml: it.content || it.description || '',
             image: thumb,
@@ -1369,15 +1446,44 @@ function filterItemsForTab(items, feedKey) {
   return [];
 }
 
+function updatePeriodFilterOptions(tabItems) {
+  const selectEl = document.getElementById('periodFilter');
+  if (!selectEl) return;
+
+  const uniquePeriods = Array.from(
+    new Set(tabItems.map(it => it.periodKey).filter(Boolean))
+  ).sort((a, b) => b.localeCompare(a));
+
+  const previous = currentPeriod;
+  let html = '<option value="all">Todos los periodos</option>';
+  uniquePeriods.forEach(p => {
+    html += `<option value="${p}">${getPeriodLabel(p)}</option>`;
+  });
+  selectEl.innerHTML = html;
+
+  if (uniquePeriods.includes(previous)) {
+    selectEl.value = previous;
+  } else {
+    currentPeriod = 'all';
+    selectEl.value = 'all';
+  }
+}
+
 function renderPressCards(items, feedConfig) {
   const grid = document.getElementById('pressGrid');
   const statusEl = document.getElementById('pressStatus');
-  currentItemsCache = items;
+  const paginationEl = document.getElementById('pressPagination');
 
-  if (!items || items.length === 0) {
+  const filteredByPeriod = (currentPeriod === 'all')
+    ? items
+    : items.filter(it => it.periodKey === currentPeriod);
+
+  currentItemsCache = filteredByPeriod;
+
+  if (!filteredByPeriod || filteredByPeriod.length === 0) {
     grid.innerHTML = `
       <div class="press-empty">
-        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones con la etiqueta <strong>${feedConfig.tagName}</strong></p>
+        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones con la etiqueta <strong>${feedConfig.tagName}</strong>${currentPeriod !== 'all' ? ' en <strong>' + getPeriodLabel(currentPeriod) + '</strong>' : ''}</p>
         <p style="margin-bottom:16px;">Cuando publiques o asignes la etiqueta <strong>${feedConfig.tagName}</strong> en Substack y pulses Actualizar, aparecerán aquí automáticamente.</p>
         <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="btn-substack">Ver en Gold Label Press</a>
       </div>
@@ -1385,10 +1491,20 @@ function renderPressCards(items, feedConfig) {
     if (statusEl) {
       statusEl.innerHTML = `<span class="sync-dot"></span><span>Etiqueta <strong>${feedConfig.tagName}</strong> · 0 publicaciones</span>`;
     }
+    if (paginationEl) {
+      paginationEl.innerHTML = `
+        <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="archive-link">
+          Ver archivo completo de ${feedConfig.label} en Substack ↗
+        </a>
+      `;
+    }
     return;
   }
 
-  grid.innerHTML = items.map((item, index) => {
+  const sliceToShow = filteredByPeriod.slice(0, visibleCount);
+  const remaining = filteredByPeriod.length - sliceToShow.length;
+
+  grid.innerHTML = sliceToShow.map((item, index) => {
     const dateFormatted = formatSpanishDate(item.pubDate);
     const safeImg = (item.image || FALLBACK_COVER).replace(/"/g, '&quot;');
     const safeTitle = item.title.replace(/"/g, '&quot;');
@@ -1412,14 +1528,38 @@ function renderPressCards(items, feedConfig) {
   }).join('');
 
   if (statusEl) {
-    statusEl.innerHTML = `<span class="sync-dot"></span><span>Mostrando <strong>${items.length}</strong> publicaciones en <strong>${feedConfig.label}</strong></span>`;
+    statusEl.innerHTML = `<span class="sync-dot"></span><span>Mostrando <strong>${sliceToShow.length}</strong> de <strong>${filteredByPeriod.length}</strong> en <strong>${feedConfig.label}</strong></span>`;
   }
+
+  if (paginationEl) {
+    let pagHtml = '';
+    if (remaining > 0) {
+      pagHtml += `<button type="button" class="btn-load-more" onclick="loadMoreArticles()">Ver más artículos (${remaining} más)</button>`;
+    }
+    pagHtml += `<a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="archive-link">Ver archivo completo de ${feedConfig.label} en Substack ↗</a>`;
+    paginationEl.innerHTML = pagHtml;
+  }
+}
+
+function loadMoreArticles() {
+  visibleCount += PAGE_SIZE;
+  const tabItems = filterItemsForTab(allFeedItems, currentFeedKey);
+  renderPressCards(tabItems, PRESS_TABS[currentFeedKey]);
+}
+
+function onPeriodChange(newPeriod) {
+  currentPeriod = newPeriod || 'all';
+  visibleCount = PAGE_SIZE;
+  const tabItems = filterItemsForTab(allFeedItems, currentFeedKey);
+  renderPressCards(tabItems, PRESS_TABS[currentFeedKey]);
 }
 
 async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
   const safeKey = PRESS_TABS[feedKey] ? feedKey : 'artistas';
   const feedConfig = PRESS_TABS[safeKey];
   currentFeedKey = safeKey;
+  currentPeriod = 'all';
+  visibleCount = PAGE_SIZE;
 
   showLegalSection('press');
 
@@ -1438,6 +1578,7 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
 
   if (!bypassCache && allFeedItems.length > 0) {
     const filteredInstant = filterItemsForTab(allFeedItems, safeKey);
+    updatePeriodFilterOptions(filteredInstant);
     renderPressCards(filteredInstant, feedConfig);
     return;
   }
@@ -1452,6 +1593,7 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
 
   const masterItems = await loadMainFeed(bypassCache);
   const filtered = filterItemsForTab(masterItems, safeKey);
+  updatePeriodFilterOptions(filtered);
   renderPressCards(filtered, feedConfig);
 }
 
