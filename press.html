@@ -936,7 +936,7 @@ a:focus{
 <h1 id="main-title">Gold Label Press</h1>
 <h2 id="main-subtitle">Actualidad Discográfica · Lanzamientos · Crónica Musical Internacional</h2>
 
-<!-- TABS DE CATEGORÍAS (SIN RADIO Y PÓDCAST, SELLO NI GLM ON AIR) -->
+<!-- TABS DE CATEGORÍAS -->
 <div class="tabs" role="tablist">
   <div class="tab active" role="tab" data-feed="inicio" onclick="selectPressFeed('inicio', this)">
     <i class="fas fa-newspaper"></i> Inicio
@@ -1108,47 +1108,48 @@ a:focus{
 </div>
 
 <script>
-/* CONFIGURACIÓN CENTRALIZADA: FEED PRINCIPAL DE SUBSTACK + FILTRO LOCAL */
+/* CONFIGURACIÓN POR ETIQUETA EXACTA DE SUBSTACK */
 const SUBSTACK_BASE = 'https://goldlabelpress.substack.com';
 const MAIN_RSS_URL = SUBSTACK_BASE + '/feed';
 const FALLBACK_COVER = 'https://i.postimg.cc/j29NzMYR/Gold_Label_Music_logo.png';
-const CACHE_KEY = 'glm_press_all_items_v3';
+const CACHE_KEY = 'glm_press_all_items_v4';
 const CACHE_TTL_MS = 2 * 60 * 1000;
 
 const PRESS_TABS = {
   'inicio': {
     label: 'Inicio',
+    tagName: '',
     title: 'Gold Label Press',
     subtitle: 'Actualidad Discográfica · Lanzamientos · Crónica Musical Internacional',
     webUrl: SUBSTACK_BASE
   },
   'artistas': {
     label: 'Artistas',
+    tagName: 'Artistas',
     title: 'Artistas',
     subtitle: 'Biografías, Trayectorias y Roster Oficial',
-    webUrl: SUBSTACK_BASE + '/t/artistas',
-    keys: ['artistas', 'artista', 'entrevista', 'biografia', 'biografía', 'roster']
+    webUrl: SUBSTACK_BASE + '/t/artistas'
   },
   'lanzamientos': {
     label: 'Lanzamientos',
+    tagName: 'Lanzamientos',
     title: 'Lanzamientos',
     subtitle: 'Estrenos, Singles y Álbumes del Sello',
-    webUrl: SUBSTACK_BASE + '/t/lanzamientos',
-    keys: ['lanzamientos', 'lanzamiento', 'single', 'album', 'álbum', 'estreno', 'ep']
+    webUrl: SUBSTACK_BASE + '/t/lanzamientos'
   },
   'videoclips': {
     label: 'Videoclips',
+    tagName: 'Videoclips',
     title: 'Videoclips',
     subtitle: 'Producciones Audiovisuales Oficiales',
-    webUrl: SUBSTACK_BASE + '/t/videoclips',
-    keys: ['videoclips', 'videoclip', 'video oficial', 'vídeo oficial', 'clip']
+    webUrl: SUBSTACK_BASE + '/t/videoclips'
   },
   'actualidad': {
     label: 'Actualidad',
+    tagName: 'Actualidad',
     title: 'Actualidad Musical',
     subtitle: 'Crónica Internacional e Industria Discográfica',
-    webUrl: SUBSTACK_BASE + '/t/actualidad',
-    keys: ['actualidad', 'cronica', 'crónica', 'noticia', 'noticias', 'industria']
+    webUrl: SUBSTACK_BASE + '/t/actualidad'
   }
 };
 
@@ -1157,7 +1158,7 @@ let currentFeedKey = 'inicio';
 let currentItemsCache = [];
 let isFetchingMainFeed = false;
 
-function normalizeText(str) {
+function normalizeTag(str) {
   return (str || '')
     .toLowerCase()
     .normalize('NFD')
@@ -1236,10 +1237,10 @@ function extractXmlCover(item, contentHtml, descriptionHtml) {
     if (mUrl && (mMedium === 'image' || mType.startsWith('image/'))) return mUrl;
   }
 
-  const rawMatch = (contentHtml + ' ' + descriptionHtml).match(/https?:\/\/[^\s"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>]*)?/i);
-  if (rawMatch) return rawMatch[0];
+  const contentImg = extractFirstImage(contentHtml) || extractFirstImage(descriptionHtml);
+  if (contentImg) return contentImg;
 
-  return extractFirstImage(contentHtml) || extractFirstImage(descriptionHtml) || FALLBACK_COVER;
+  return FALLBACK_COVER;
 }
 
 function parseXmlItems(xmlText) {
@@ -1262,7 +1263,6 @@ function parseXmlItems(xmlText) {
     const enclosureType = (enclosure?.getAttribute('type') || '').toLowerCase();
 
     const image = extractXmlCover(item, contentEncoded, description);
-    const fallbackImg = extractFirstImage(contentEncoded) || extractFirstImage(description) || FALLBACK_COVER;
     const isAudio = enclosureType.startsWith('audio/') || /\.mp3(\?|$)/i.test(enclosureUrl) || /episodio\s+\d+/i.test(title);
     const audioUrl = (enclosureType.startsWith('audio/') || /\.mp3(\?|$)/i.test(enclosureUrl)) ? enclosureUrl : '';
 
@@ -1273,7 +1273,6 @@ function parseXmlItems(xmlText) {
       excerpt: stripHtml(description) || stripHtml(contentEncoded),
       contentHtml: contentEncoded || description,
       image,
-      fallbackImg,
       isAudio,
       audioUrl,
       categories
@@ -1333,8 +1332,8 @@ async function loadMainFeed(bypassCache = false) {
           const encLink = it.enclosure?.link || '';
           const encType = (it.enclosure?.type || '').toLowerCase();
           const audioUrl = (encLink && (encType.startsWith('audio/') || /\.mp3(\?|$)/i.test(encLink))) ? encLink : '';
-          const contentImg = extractFirstImage(it.content) || extractFirstImage(it.description) || FALLBACK_COVER;
-          const thumb = (it.thumbnail && it.thumbnail.trim()) ? it.thumbnail.trim() : contentImg;
+          const contentImg = extractFirstImage(it.content) || extractFirstImage(it.description) || '';
+          const thumb = (it.thumbnail && it.thumbnail.trim()) ? it.thumbnail.trim() : (contentImg || FALLBACK_COVER);
           return {
             title: it.title || 'Sin título',
             link: it.link || SUBSTACK_BASE,
@@ -1342,7 +1341,6 @@ async function loadMainFeed(bypassCache = false) {
             excerpt: stripHtml(it.description || it.content),
             contentHtml: it.content || it.description || '',
             image: thumb,
-            fallbackImg: contentImg,
             isAudio: Boolean(audioUrl) || /episodio\s+\d+/i.test(it.title || ''),
             audioUrl,
             categories: Array.isArray(it.categories) ? it.categories : []
@@ -1375,35 +1373,19 @@ async function loadMainFeed(bypassCache = false) {
   return allFeedItems;
 }
 
-function filterItemsForTab(items, feedKey) {
+/* FILTRO ESTRICTO POR ETIQUETA DE SUBSTACK */
+function filterItemsBySubstackTag(items, feedKey) {
   if (feedKey === 'inicio') return items;
 
   const tabCfg = PRESS_TABS[feedKey];
-  if (!tabCfg || !Array.isArray(tabCfg.keys)) return items;
+  if (!tabCfg || !tabCfg.tagName) return items;
 
-  const normKeys = tabCfg.keys.map(k => normalizeText(k));
+  const targetTag = normalizeTag(tabCfg.tagName);
 
   return items.filter(item => {
-    const normCats = (item.categories || []).map(c => normalizeText(c));
-    const matchesCategory = normCats.some(cat =>
-      normKeys.some(key => cat === key || cat.includes(key))
-    );
-    if (matchesCategory) return true;
-
-    const haystack = normalizeText(item.title + ' ' + item.excerpt);
-    return normKeys.some(key => key.length >= 4 && haystack.includes(key));
+    const itemTags = (item.categories || []).map(c => normalizeTag(c));
+    return itemTags.includes(targetTag);
   });
-}
-
-function handleCardImgError(imgEl, fallbackUrl) {
-  if (!imgEl) return;
-  if (fallbackUrl && imgEl.dataset.triedFallback !== '1') {
-    imgEl.dataset.triedFallback = '1';
-    imgEl.src = fallbackUrl;
-    return;
-  }
-  imgEl.onerror = null;
-  imgEl.src = FALLBACK_COVER;
 }
 
 function renderPressCards(items, feedConfig, feedKey) {
@@ -1414,28 +1396,29 @@ function renderPressCards(items, feedConfig, feedKey) {
   if (!items || items.length === 0) {
     grid.innerHTML = `
       <div class="press-empty">
-        <p style="font-size:16px;color:#fff;margin-bottom:8px;">No hay publicaciones coincidentes en <strong>${feedConfig.label}</strong></p>
-        <p style="margin-bottom:16px;">Asegúrate de asignar la etiqueta <strong>${feedConfig.label}</strong> a tus entradas en Substack o consulta esta sección directamente.</p>
-        <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="btn-substack">Ver sección en Gold Label Press</a>
+        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones con la etiqueta <strong>${feedConfig.tagName || feedConfig.label}</strong></p>
+        <p style="margin-bottom:16px;">Cuando publiques o asignes la etiqueta <strong>${feedConfig.tagName || feedConfig.label}</strong> en Substack y pulses Actualizar, aparecerán aquí automáticamente.</p>
+        <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="btn-substack">Ver en Gold Label Press</a>
       </div>
     `;
     if (statusEl) {
-      statusEl.innerHTML = `<span class="sync-dot"></span><span>Sección <strong>${feedConfig.label}</strong> · 0 entradas</span>`;
+      statusEl.innerHTML = `<span class="sync-dot"></span><span>Etiqueta <strong>${feedConfig.tagName || feedConfig.label}</strong> · 0 publicaciones</span>`;
     }
     return;
   }
 
   grid.innerHTML = items.map((item, index) => {
     const dateFormatted = formatSpanishDate(item.pubDate);
-    const badgeText = item.isAudio ? 'Pódcast' : (feedKey === 'inicio' ? (item.categories?.[0] || 'Gold Label Press') : feedConfig.label);
+    const badgeText = feedKey === 'inicio'
+      ? (item.categories?.[0] || (item.isAudio ? 'Pódcast' : 'Gold Label Press'))
+      : feedConfig.label;
     const actionText = item.isAudio ? 'Escuchar' : 'Leer artículo';
     const safeImg = (item.image || FALLBACK_COVER).replace(/"/g, '&quot;');
-    const safeFallback = (item.fallbackImg || FALLBACK_COVER).replace(/"/g, '&quot;');
     const safeTitle = item.title.replace(/"/g, '&quot;');
     return `
       <article class="press-card">
         <div class="press-cover" onclick="openReader(${index})">
-          <img src="${safeImg}" alt="${safeTitle}" loading="eager" referrerpolicy="no-referrer" onerror="handleCardImgError(this, '${safeFallback}')">
+          <img src="${safeImg}" alt="${safeTitle}" loading="eager" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_COVER}'">
           <span class="press-badge">${badgeText}</span>
           ${item.isAudio ? '<span class="press-audio-badge"><i class="fas fa-headphones"></i> Audio</span>' : ''}
         </div>
@@ -1477,7 +1460,7 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
   if (subtitleEl) subtitleEl.textContent = feedConfig.subtitle;
 
   if (!bypassCache && allFeedItems.length > 0) {
-    const filteredInstant = filterItemsForTab(allFeedItems, feedKey);
+    const filteredInstant = filterItemsBySubstackTag(allFeedItems, feedKey);
     renderPressCards(filteredInstant, feedConfig, feedKey);
     return;
   }
@@ -1491,7 +1474,7 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
   `;
 
   const masterItems = await loadMainFeed(bypassCache);
-  const filtered = filterItemsForTab(masterItems, feedKey);
+  const filtered = filterItemsBySubstackTag(masterItems, feedKey);
   renderPressCards(filtered, feedConfig, feedKey);
 }
 
