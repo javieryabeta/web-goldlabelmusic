@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Press | Gold Label Music</title>
+<title>Press v1.4 | Gold Label Music</title>
 <meta property="og:site_name" content="Gold Label Music">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
@@ -868,6 +868,73 @@ a:focus{
   #gml-page-loader,
   #gml-page-loader .gml-loader-spinner { transition: none; animation: none; }
 }
+
+/* Ajustes del lector integrado */
+.reader-overlay, .reader-modal, .reader-content { box-sizing: border-box; }
+.reader-modal { min-width: 0; }
+.reader-content { min-height: 0; }
+.reader-body { min-width: 0; overflow-wrap: anywhere; }
+.reader-body img { display: block; max-width: 100%; height: auto; }
+.reader-body .reader-lead-image { width: 100%; height: auto; max-width: 100%; }
+.reader-body .reader-lead-figure { margin: 0 0 16px; max-width: 100%; }
+.reader-body .reader-lead-figure .image2,
+.reader-body .reader-lead-figure .image2-inset { width: 100%; max-width: 100%; }
+@media (max-width: 768px) {
+  .reader-overlay { padding: 8px; }
+  .reader-modal { width: 100%; max-height: 94dvh; }
+  .reader-content { padding: 16px; }
+  .reader-body .reader-lead-figure { margin-left: -16px; margin-right: -16px; max-width: none; }
+  .reader-body .reader-lead-figure .reader-lead-image { width: 100%; border-radius: 0; margin: 0; }
+}
+
+
+.reader-body .snapshot-cover { display:block; width:100%; height:auto; border-radius:0; margin:0 0 18px; }
+.reader-body iframe { display:block; width:100%; max-width:100%; border:0; }
+.reader-body iframe[src*="youtube"] { height:auto; aspect-ratio:16 / 9; }
+@media (max-width:768px) {
+  .reader-body .snapshot-cover { width:calc(100% + 32px); max-width:none; margin-left:-16px; }
+}
+
+/* Móvil: portadas completas y desplazamiento de pestañas */
+@media (max-width: 768px) {
+  .tabs {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 12px;
+    padding-inline: 12px;
+  }
+  .press-cover { aspect-ratio: auto; }
+  .press-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .reader-overlay { padding: 0; }
+  .reader-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .reader-content { padding: 16px; }
+  .reader-body .snapshot-cover {
+    display: block;
+    width: calc(100% + 32px);
+    max-width: none;
+    height: auto;
+    margin: 0 0 18px -16px;
+    border-radius: 0;
+    object-fit: contain;
+  }
+  .reader-header { padding-top: max(14px, env(safe-area-inset-top)); }
+  .reader-footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs, .tab, .press-cover img { scroll-behavior: auto; transition: none; }
+}
+
 </style>
 
 <style id="glm-header-css">
@@ -988,7 +1055,7 @@ a:focus{
     <div class="press-toolbar">
       <div class="press-status" id="pressStatus">
         <span class="sync-dot"></span>
-        <span>Sincronizado con <strong>goldlabelpress.substack.com</strong></span>
+        <span>Edición local de <strong>Gold Label Press</strong></span>
       </div>
       <div class="press-actions">
         <select id="periodFilter" class="press-filter-select" aria-label="Filtrar por mes y año" onchange="onPeriodChange(this.value)">
@@ -1140,7 +1207,7 @@ a:focus{
 const SUBSTACK_BASE = 'https://goldlabelpress.substack.com';
 const MAIN_RSS_URL = SUBSTACK_BASE + '/feed';
 const FALLBACK_COVER = 'https://i.postimg.cc/j29NzMYR/Gold_Label_Music_logo.png';
-const CACHE_KEY = 'glm_press_all_items_v6';
+const CACHE_KEY = 'glm_press_archive_v12';
 const CACHE_TTL_MS = 2 * 60 * 1000;
 const PAGE_SIZE = 9;
 
@@ -1180,7 +1247,7 @@ let currentFeedKey = 'artistas';
 let currentPeriod = 'all';
 let visibleCount = PAGE_SIZE;
 let currentItemsCache = [];
-let isFetchingMainFeed = false;
+let mainFeedRequest = null;
 
 function normalizeTag(str) {
   return (str || '')
@@ -1331,7 +1398,7 @@ function parseXmlItems(xmlText) {
 
 function readCachedMainFeed() {
   try {
-    const raw = sessionStorage.getItem(CACHE_KEY);
+    const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (Date.now() - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.items) && parsed.items.length > 0) {
@@ -1343,82 +1410,102 @@ function readCachedMainFeed() {
 
 function writeCachedMainFeed(items) {
   try {
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items }));
   } catch (e) {}
 }
 
 function clearCachedMainFeed() {
   try {
-    sessionStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(CACHE_KEY);
   } catch (e) {}
 }
 
-async function loadMainFeed(bypassCache = false) {
-  if (isFetchingMainFeed) return allFeedItems;
-  if (!bypassCache && allFeedItems.length > 0) return allFeedItems;
-
-  if (bypassCache) {
-    clearCachedMainFeed();
-  } else {
-    const cached = readCachedMainFeed();
-    if (cached) {
-      allFeedItems = cached;
-      return allFeedItems;
-    }
+// Copia local verificada el 18/12/2026. Añadir aquí los artículos nuevos.
+const PRESS_SNAPSHOT = [{"title": "De las tablas al pop: Drew cambia las reglas", "excerpt": "La intérprete valenciana Andrea Ferrando Casero une artes escénicas, pantalla y pop rock bajo el impulso firme de Gold Label Music.", "link": "https://goldlabelpress.substack.com/p/de-las-tablas-al-pop-drew-cambia", "image": "https://substack-post-media.s3.amazonaws.com/public/images/ba3eafe0-1815-4ce2-90e2-d32834fdb13d_1958x745.png", "pubDate": "2026-12-17T11:09:25Z", "periodKey": "2026-12", "contentHtml": "<h2>Inicios y formación escénica</h2>\n<p>Detrás del nombre artístico de Drew se encuentra Andrea Ferrando Casero, una cantante, actriz y bailarina valenciana cuya pasión por el escenario nació en la infancia. Su versatilidad, carisma y voz con sello propio la han llevado a moverse con soltura entre música, teatro, televisión y cine.</p>\n<p>A los 17 años inició su formación profesional en la escuela Off Valencia, donde se graduó en arte escénico. Debutó en el teatro musical como bailarina en el espectáculo conmemorativo de los Beatles celebrado en el Palacio de Congresos, y desde entonces ha protagonizado numerosas obras musicales en el Teatro Olympia, entre ellas Hair, Chicago, Mamma Mía y West Side Story.</p>\n<h2>Salto audiovisual y primeros lanzamientos</h2>\n<p>El salto a la pantalla llegó cuando apareció como figurante en la serie Check in Hotel de Canal 9. A partir de ahí sumó anuncios publicitarios, cortometrajes y largometrajes —como La peluca rosa, Abierto hasta el amanecer y Teasers—, mostrando también su faceta interpretativa ante la cámara.</p>\n<p>Su carrera como cantante tomó impulso cuando glm Gold Label Music lanzó su primer single, «Hasta el final», una canción pop con distribución mundial a cargo del propio sello. Compuesta por ella misma junto al músico Carlos Pardo Moreno, cuenta con un videoclip en blanco y negro dirigido por Javier Yabeta Justiniano que resalta la interpretación de Drew.</p>\n<p>Más adelante presentó su segundo single, «A.F», una canción que transmite fuerza y confianza e invita a luchar por los sueños y a renacer de las cenizas. Con un ritmo contagioso, este tema pop ha conectado con el público y está disponible en plataformas digitales y redes sociales.</p>\n<h2>Presente y proyección artística</h2>\n<p>Hoy Drew continúa vinculada a su compañía de baile como bailarina y cantante, mientras escribe nuevas canciones de estilo pop rock con letras frescas y emotivas, melodías vibrantes y sonidos sugerentes. Su objetivo es proyectarse en mercados internacionales y seguir creciendo dentro de una trayectoria que reúne música, teatro, danza y cine con personalidad propia y voz inconfundible.</p>\n<p><strong>Queremos leerte en los comentarios:</strong> ¿En qué faceta descubriste a Drew o qué canción de esta etapa te ha acompañado más?</p><hr><p><strong>Contacto de prensa y entrevistas</strong><br>Javier Yabeta Justiniano<br>Director, Gold Label Music<br>Email: <a href=\"mailto:info@goldlabelmusic.com\">info@goldlabelmusic.com</a></p>", "categories": ["artistas"], "isAudio": false}, {"title": "Eibans y JL. Faulí unen fuerzas en su nuevo tema «Win My Heart»", "excerpt": "Un recorrido desde el conservatorio y el grupo V4 hasta el funky, la noche valenciana y el relato íntimo de su nuevo sencillo.", "link": "https://goldlabelpress.substack.com/p/eibans", "image": "https://substack-post-media.s3.amazonaws.com/public/images/6586f23f-b4a5-4029-9ff8-120f0645925e_1958x745.png", "pubDate": "2026-12-10T15:35:51Z", "periodKey": "2026-12", "contentHtml": "<p>Eibans ha construido un recorrido singular dentro de la música urbana. Desde sus primeros pasos en un coro hasta el estreno de «Win My Heart», su propuesta combina identidad propia y entrega artística.</p>\n<h2>Formación clásica y giro hacia lo urbano</h2>\n<p>Nacido en Argentina y criado en España desde muy joven, Eibans —cuyo nombre real es Esteban— se siente español de corazón. Inició su camino en el conservatorio estudiando violín y solfeo, pero su impulso creativo tomó forma al fundar el grupo V4 junto a tres compañeros. Tras la disolución del proyecto grupal, apostó por su carrera en solitario transitando por el funky, reguetón y el pop.</p>\n<p>En 2004 obtuvo la Sirenita de Plata en el Festival de Benidorm, un hito temprano que dio impulso a su trayectoria. Desde entonces, su presencia se ha vuelto habitual en los escenarios, clubes y salas de la noche valenciana, con el funky americano como raíz principal y una apertura constante a experimentar con otros estilos.</p>\n<h2>«Win My Heart» y el piano de JL. Faulí</h2>\n<p>«Win My Heart» nace de experiencias reales y retrata una noche intensa de deseo, complicidad y encuentros fugaces que dejan huella. En esta pieza participa el pianista y compositor JL. Faulí, figura conocida en el circuito nocturno valenciano, cuya labor como autor, productor e intérprete aporta profundidad melódica al tema.</p>\n<p>Reconocido por su técnica al piano en escenarios internacionales y por un catálogo que abarca desde obras para solista hasta colaboraciones orquestales, JL. Faulí suma aquí su sensibilidad artística. Su trayectoria incluye además títulos inéditos como «Clasic 96», «Clasic Fuzion» y «Tabarca», entre otras composiciones.</p>\n<iframe title=\"Win My Heart en Spotify\" src=\"https://open.spotify.com/embed/track/5zvQ6MIUUe5cEGKXcMFoes\" width=\"100%\" height=\"152\" loading=\"lazy\"></iframe>\n<h2>Estreno en plataformas y horizonte con Gold Label Music</h2>\n<p>«Win My Heart» ya se encuentra disponible en plataformas digitales y redes sociales, acompañado de un videoclip realizado por un equipo creativo de referencia que refuerza el imaginario de la canción.</p>\n<p>Con el impulso de Gold Label Music —sello orientado a acompañar a artistas emergentes y consolidados con una mirada actual—, Eibans continúa sumando capítulos a su carrera y compartiendo cada avance con su público.</p>\n<p><strong>Queremos leerte en los comentarios:</strong> ¿Cómo sientes el diálogo entre el pulso urbano de Eibans y el piano de JL. Fauli en «Win My Heart»?</p><hr><p><strong>Contacto de prensa y entrevistas</strong><br>Javier Yabeta Justiniano<br>Director, Gold Label Music<br>Email: <a href=\"mailto:info@goldlabelmusic.com\">info@goldlabelmusic.com</a></p>", "categories": ["artistas"], "isAudio": false}, {"title": "JL.Faulí y «Clasic 96»: el piano con alma frente a la música en serie", "excerpt": "Entre bastidores del nuevo videoclip oficial grabado en la Sala Clemente Pianos bajo el sello Gold Label Music.", "link": "https://goldlabelpress.substack.com/p/jlfauli", "image": "https://substack-post-media.s3.amazonaws.com/public/images/50084ff1-01a7-409c-b718-94d8e8d47377_1958x745.png", "pubDate": "2026-12-08T23:51:33Z", "periodKey": "2026-12", "contentHtml": "<p>Hay melodías que nacen en un estudio y otras que aparecen a diez mil metros de altura. <strong>«Clasic 96»</strong>, el nuevo sencillo del pianista español <strong>JL.Faulí</strong>, surgió durante un viaje en avión: al observar el horizonte desde la ventanilla, la amplitud del paisaje le inspiró una composición instrumental pensada para traducir esa serenidad y majestuosidad al lenguaje del piano clásico.</p>\n<p>Publicado bajo el sello <strong>Gold Label Music</strong> y ya disponible en plataformas digitales, el tema reivindica el valor de la interpretación orgánica y el sonido acústico frente a la música fabricada en serie.</p>\n<h2>Así se rodó «Clasic 96»: elegancia visual en la Sala Clemente Pianos</h2>\n<p>Para trasladar esa atmósfera íntima a la pantalla, el lanzamiento llega acompañado de su videoclip oficial, grabado en la emblemática <strong>Sala Clemente Pianos</strong> bajo la dirección del cineasta <strong>Javier Yabeta Justiniano</strong> y la producción de <strong>YabetaFilms</strong>.</p>\n<p>El vídeo, en el que la interpretación al piano es la protagonista absoluta, ya puede verse en el canal oficial de <strong>Gold Label Music</strong> en YouTube:</p>\n<iframe title=\"Clasic 96\" src=\"https://www.youtube-nocookie.com/embed/MAd15qKQP7U\" loading=\"lazy\" allowfullscreen></iframe>\n<h2>De los concursos internacionales a los grandes escenarios</h2>\n<p>Detrás de la sensibilidad de <strong>«Clasic 96»</strong> hay una sólida carrera artística que abarca tanto el repertorio clásico como el jazz y la producción musical. Galardonado en certámenes de prestigio como el <strong>Concurso Internacional de Piano de Jaén</strong> y el <strong>Concurso Internacional de Piano de Senigallia</strong> (Italia), <strong>JL.Faulí</strong> ha llevado su faceta como solista y músico de cámara a salas de conciertos de España y del extranjero, colaborando con figuras de primer nivel como el violinista <strong>Ara Malikian</strong> y el violonchelista <strong>Asier Polo</strong>.</p>\n<p>Su versatilidad le ha permitido acompañar y trabajar junto a grandes nombres de la canción como <strong>Charles Aznavour, Isabel Pantoja, Dyango, Francisco y Juan Bau</strong>, además de ejercer como pianista residente en el <strong>Restaurante Submarino del Oceanográfico de Valencia</strong>.</p>\n<p>Paralelamente a los escenarios, Faulí ha desarrollado una destacada presencia en medios de comunicación —participando en programas de <strong>TVV Canal 9</strong> (Rialto Bar, Tal con Show, La Naranja Metálica) y en <strong>Radio 9</strong> junto a <strong>María Abradelo</strong>— y continúa volcado en su labor como compositor, arreglista, docente de canto, solfeo y piano, y productor en estudios de grabación para numerosos artistas.</p>\n<p><strong>Queremos leerte en los comentarios:</strong> ¿Qué te transmite la combinación de piano clásico e imagen en «Clasic 96»? ¿Sigues escuchando música instrumental cuando buscas desconectar del ruido diario?</p><hr><p><strong>Contacto de prensa y entrevistas</strong><br>Javier Yabeta Justiniano<br>Director, Gold Label Music<br>Email: <a href=\"mailto:info@goldlabelmusic.com\">info@goldlabelmusic.com</a></p>", "categories": ["artistas"], "isAudio": false}, {"title": "Una semana en marzo para prestar el micrófono a otros", "excerpt": "Gold Label Music, sello discográfico digital, se suma a Podcasthon 2027 con un episodio de Gold Label Radio para una buena causa.", "link": "https://goldlabelpress.substack.com/p/una-semana-en-marzo-para-prestar", "image": "https://substack-post-media.s3.amazonaws.com/public/images/e9fd6d17-7457-4afa-b690-755d6f3e5d01_1344x756.png", "pubDate": "2026-12-17T22:13:07Z", "periodKey": "2026-12", "contentHtml": "<p>Un sello discográfico vive de escuchar. Escucha maquetas que llegan a deshora, voces que todavía dudan, estribillos a los que les sobra un verso. Después viene la otra mitad del oficio: conseguir que alguien más preste atención. Sabemos lo que cuesta. Hay canciones magníficas que aún nadie ha oído y organizaciones admirables en las que casi nadie ha reparado.</p>\n<p>Por eso, del 13 al 19 de marzo de 2027, Gold Label Music participará a través de Gold Label Radio en Podcasthon, el mayor evento solidario del mundo del pódcast. Ya estamos inscritos, y la propuesta cabe en una frase: un episodio dedicado a una entidad solidaria, publicado en los mismos días que los de otros programas de todo el planeta.</p>\n<h2>Qué es Podcasthon</h2>\n<p>La idea nació en el ámbito francófono. La impulsaron Jeremie Mani e Yves Delnatte desde Altruwe, una organización sin ánimo de lucro, y en su primera edición, en 2023, reunió a unos 300 creadores de habla francesa. Al año siguiente eran más de 400; en 2025, alrededor de 1.500. En 2026 participaron más de 2.500 pódcast de 65 países, unos 450 de ellos en español.</p>\n<p>La edición de 2027 será la quinta. A comienzos de noviembre ya se habían inscrito más de mil programas de 52 países y territorios, en inglés, francés, español y alemán, con más de cuatro meses por delante.</p>\n<p>Las condiciones son de una sencillez poco frecuente. Cada participante elige la entidad que quiere dar a conocer, conserva su formato y publica en las fechas señaladas. Inscribirse es gratuito y permite figurar en la web del evento. Caben una entrevista, un relato a una sola voz o un reportaje a pie de calle.</p>\n<h2>La fuerza de coincidir</h2>\n<p>Un episodio suelto sobre una causa es un gesto digno que corre el riesgo de perderse entre las novedades del día. Miles de ellos, concentrados en una semana, componen un coro que cambia de idioma, de acento y de tema sin perder la intención. Uno hablará de salud; otro, de animales abandonados; un tercero, de quienes duermen en la calle.</p>\n<p>Jeremie Mani lo ha aclarado: «No buscamos pedir donaciones». El propósito es dar visibilidad: que un oyente retenga un nombre, comprenda un problema y tal vez, semanas después, decida acercarse. Como recuerda el propio Mani, las organizaciones benéficas rara vez reciben media hora de atención plena, y un pódcast puede ofrecérsela.</p>\n<h2>Por qué un sello de música</h2>\n<p>Podría parecer que este no es nuestro terreno. Nosotros publicamos canciones. Pero quien ha puesto unos auriculares a otra persona y le ha dicho «escucha esto» ya conoce el gesto: recomendar es una forma de cuidado.</p>\n<p>La música acompaña desde siempre aquello que cuesta decir en voz alta. Suena en las despedidas, en las huelgas, en las habitaciones de hospital y en las fiestas que se organizan para pagar un tratamiento. La radio, por su parte, tiene la virtud de hablarle al oído a una sola persona aunque la sigan miles. Unir ambas voces durante unos días es, para Gold Label Music, afinar su trabajo en favor de quien lo necesita.</p>\n<p>No pretendemos resolver nada con un episodio. Sería presuntuoso. Queremos hacer bien lo que está a nuestro alcance: preguntar con respeto, dejar hablar y procurar que la historia llegue entera a quien esté al otro lado.</p>\n<h2>Lo que viene</h2>\n<p>En los próximos meses prepararemos ese programa. Te contaremos a qué organización estará dedicado y quién se sentará frente al micrófono. Mientras tanto, la invitación queda abierta a artistas, oyentes y colegas: si tienes un pódcast, por pequeño que sea, puedes sumarte en <a href=\"https://podcasthon.org/es\">podcasthon.org</a>. Y si no lo tienes, bastará con que en marzo escuches un episodio sobre un asunto que te resulte ajeno.</p>\n<p><strong>Queremos leerte en los comentarios:</strong> ¿a qué causa te gustaría que diera voz Gold Label Radio, y qué canción la acompañaría?</p><hr><p><strong>Contacto de prensa y entrevistas</strong><br>Javier Yabeta Justiniano<br>Director, Gold Label Music<br>Email: <a href=\"mailto:info@goldlabelmusic.com\">info@goldlabelmusic.com</a></p>", "categories": ["actualidad"], "isAudio": false}];
+let feedLoadState = 'loaded';
+function loadMainFeed() {
+  if (!allFeedItems.length) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('glm_press_v13_snapshot') || 'null'); } catch (e) {}
+    allFeedItems = Array.isArray(saved) && saved.length ? saved : PRESS_SNAPSHOT.slice();
   }
+  return Promise.resolve(allFeedItems);
+}
 
-  isFetchingMainFeed = true;
-  let items = null;
-
-  /* 1. Intento vía rss2json */
-  try {
-    const bust = bypassCache ? '&_t=' + Date.now() : '';
-    const resJson = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(MAIN_RSS_URL) + bust);
-    if (resJson.ok) {
-      const json = await resJson.json();
-      if (json.status === 'ok' && Array.isArray(json.items) && json.items.length > 0) {
-        items = json.items.map(it => {
-          const encLink = it.enclosure?.link || '';
-          const encType = (it.enclosure?.type || '').toLowerCase();
-          const contentImg = extractFirstImage(it.content) || extractFirstImage(it.description) || '';
-          const thumb = (it.thumbnail && it.thumbnail.trim()) ? it.thumbnail.trim() : (contentImg || FALLBACK_COVER);
-          return {
-            title: it.title || 'Sin título',
-            link: it.link || SUBSTACK_BASE,
-            pubDate: it.pubDate || '',
-            periodKey: getPeriodKey(it.pubDate || ''),
-            excerpt: stripHtml(it.description || it.content),
-            contentHtml: it.content || it.description || '',
-            image: thumb,
-            isAudio: isPodcastEntry(it.title, encLink, encType),
-            categories: Array.isArray(it.categories) ? it.categories : []
-          };
-        });
-      }
-    }
-  } catch (e) {}
-
-  /* 2. Respaldo directo XML vía AllOrigins */
-  if (!items || items.length === 0) {
+// La copia local se muestra inmediatamente. La actualización es opcional.
+async function fetchPublicationJson(url) {
+  const endpoints = [url, 'https://api.allorigins.win/get?url=' + encodeURIComponent(url)];
+  for (let i = 0; i < endpoints.length; i++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const resXml = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(MAIN_RSS_URL));
-      if (resXml.ok) {
-        const data = await resXml.json();
-        if (data && data.contents) {
-          items = parseXmlItems(data.contents);
-        }
-      }
-    } catch (e) {}
+      const response = await fetch(endpoints[i], { signal: controller.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      return i === 0 ? data : JSON.parse(data.contents);
+    } catch (error) {
+      if (i === endpoints.length - 1) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+}
 
-  isFetchingMainFeed = false;
-
-  if (items && items.length > 0) {
-    allFeedItems = items;
-    writeCachedMainFeed(items);
+let refreshPending = false;
+async function refreshPublication() {
+  if (refreshPending) return;
+  refreshPending = true;
+  const status = document.getElementById('pressStatus');
+  if (status) status.textContent = 'Consultando Substack…';
+  try {
+    const posts = [];
+    let cursor = '';
+    const seen = new Set();
+    for (let page = 0; page < 8; page++) {
+      const url = new URL(SUBSTACK_BASE + '/api/v1/archive');
+      url.searchParams.set('sort', 'new');
+      url.searchParams.set('limit', '25');
+      if (cursor) url.searchParams.set('cursor', cursor);
+      const data = await fetchPublicationJson(url.toString());
+      const batch = Array.isArray(data) ? data : data.posts;
+      if (!Array.isArray(batch)) throw new Error('Archivo inesperado');
+      posts.push(...batch);
+      cursor = Array.isArray(data) ? '' : (data.nextCursor || '');
+      if (!cursor || seen.has(cursor)) break;
+      seen.add(cursor);
+    }
+    if (!posts.length) throw new Error('Archivo vacío');
+    const previous = new Map(allFeedItems.map(item => [item.link, item]));
+    const updated = [];
+    for (const post of posts) {
+      if (post.type === 'podcast' || post.podcast_url) continue;
+      const link = post.canonical_url || (post.slug ? SUBSTACK_BASE + '/p/' + post.slug : '');
+      const categories = (Array.isArray(post.postTags) ? post.postTags : [])
+        .map(tag => typeof tag === 'string' ? tag : (tag.slug || tag.name || ''))
+        .filter(Boolean);
+      if (!link || !categories.length) continue;
+      const old = previous.get(link);
+      updated.push({
+        title: post.title || 'Sin título', link, categories,
+        pubDate: post.post_date || '', periodKey: getPeriodKey(post.post_date),
+        excerpt: stripHtml(post.description || post.subtitle || ''),
+        image: post.cover_image || old?.image || FALLBACK_COVER,
+        contentHtml: post.body_html || old?.contentHtml || '',
+        isAudio: false
+      });
+      previous.delete(link);
+    }
+    if (!updated.length) throw new Error('Sin etiquetas disponibles');
+    allFeedItems = [...updated, ...previous.values()]
+      .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+    try { localStorage.setItem('glm_press_v13_snapshot', JSON.stringify(allFeedItems)); } catch (e) {}
+    await selectPressFeed(currentFeedKey);
+  } catch (error) {
+    await selectPressFeed(currentFeedKey);
+    if (status) status.textContent += ' · Sin conexión con Substack. Se conserva la copia local.';
+  } finally {
+    refreshPending = false;
   }
-
-  return allFeedItems;
 }
 
 /* FILTRO DE ARTÍCULOS POR SECCIÓN (EXCLUYENDO SIEMPRE PÓDCAST) */
@@ -1437,11 +1524,6 @@ function filterItemsForTab(items, feedKey) {
     return exactTagMatches;
   }
 
-  /* Si el feed RSS de Substack no incluye etiquetas <category>, asignamos los artículos escritos a Artistas */
-  const anyItemHasCategory = articlesOnly.some(item => Array.isArray(item.categories) && item.categories.length > 0);
-  if (!anyItemHasCategory && feedKey === 'artistas') {
-    return articlesOnly;
-  }
 
   return [];
 }
@@ -1481,10 +1563,16 @@ function renderPressCards(items, feedConfig) {
   currentItemsCache = filteredByPeriod;
 
   if (!filteredByPeriod || filteredByPeriod.length === 0) {
+    if (feedLoadState === 'error') {
+      grid.innerHTML = '<div class="press-empty"><p>No se pudo cargar Gold Label Press. Pulsa Actualizar para reintentar.</p></div>';
+      if (statusEl) statusEl.textContent = 'Error de carga';
+      if (paginationEl) paginationEl.innerHTML = '';
+      return;
+    }
     grid.innerHTML = `
       <div class="press-empty">
-        <p style="font-size:16px;color:#fff;margin-bottom:8px;">Aún no hay publicaciones con la etiqueta <strong>${feedConfig.tagName}</strong>${currentPeriod !== 'all' ? ' en <strong>' + getPeriodLabel(currentPeriod) + '</strong>' : ''}</p>
-        <p style="margin-bottom:16px;">Cuando publiques o asignes la etiqueta <strong>${feedConfig.tagName}</strong> en Substack y pulses Actualizar, aparecerán aquí automáticamente.</p>
+        <p style="font-size:16px;color:#fff;margin-bottom:8px;">No se encontraron publicaciones cargadas con la etiqueta <strong>${feedConfig.tagName}</strong>${currentPeriod !== 'all' ? ' en <strong>' + getPeriodLabel(currentPeriod) + '</strong>' : ''}</p>
+        <p style="margin-bottom:16px;">Cuando publiques o asignes la etiqueta <strong>${feedConfig.tagName}</strong> en Substack puedes añadirla a la copia local. Consulta también el archivo en Substack.</p>
         <a href="${feedConfig.webUrl}" target="_blank" rel="noopener noreferrer" class="btn-substack">Ver en Gold Label Press</a>
       </div>
     `;
@@ -1554,6 +1642,25 @@ function onPeriodChange(newPeriod) {
   renderPressCards(tabItems, PRESS_TABS[currentFeedKey]);
 }
 
+// Desplaza la barra al elegir una pestaña en móvil.
+function revealPressTab(key) {
+  if (!window.matchMedia('(max-width: 768px)').matches) return;
+  const bar = document.querySelector('.tabs');
+  if (!bar || bar.scrollWidth <= bar.clientWidth) return;
+  const active = bar.querySelector('[data-feed="' + key + '"]');
+  if (!active) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bounds = bar.getBoundingClientRect();
+  const target = key === 'videoclips'
+    ? bar.querySelector('[data-feed="actualidad"]') || active : active;
+  const rect = target.getBoundingClientRect();
+  let left = bar.scrollLeft;
+  if (key === 'artistas') left = 0;
+  else if (rect.right > bounds.right - 12) left += rect.right - bounds.right + 12;
+  else if (rect.left < bounds.left + 12) left -= bounds.left + 12 - rect.left;
+  bar.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' });
+}
+
 async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
   const safeKey = PRESS_TABS[feedKey] ? feedKey : 'artistas';
   const feedConfig = PRESS_TABS[safeKey];
@@ -1570,6 +1677,8 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
     const autoTab = document.querySelector(`.tabs .tab[data-feed="${safeKey}"]`);
     if (autoTab) autoTab.classList.add('active');
   }
+
+  revealPressTab(safeKey);
 
   const titleEl = document.getElementById('main-title');
   const subtitleEl = document.getElementById('main-subtitle');
@@ -1592,13 +1701,14 @@ async function selectPressFeed(feedKey, tabEl, bypassCache = false) {
   `;
 
   const masterItems = await loadMainFeed(bypassCache);
+  if (currentFeedKey !== safeKey) return;
   const filtered = filterItemsForTab(masterItems, safeKey);
   updatePeriodFilterOptions(filtered);
   renderPressCards(filtered, feedConfig);
 }
 
 function forceReloadPress() {
-  selectPressFeed(currentFeedKey, null, true);
+  return refreshPublication();
 }
 
 /* LECTOR INTEGRADO EN MODAL */
@@ -1613,13 +1723,50 @@ function openReader(index) {
   document.getElementById('readerDate').textContent = formatSpanishDate(item.pubDate) || 'GOLD LABEL PRESS';
   document.getElementById('readerExternalLink').href = item.link;
 
-  document.getElementById('readerBody').innerHTML = item.contentHtml || `<p>${item.excerpt}</p>`;
+  activeReaderItem = item;
+  renderReaderContent(item);
+  if (!item.contentHtml) {
+    const slug = new URL(item.link).pathname.split('/').filter(Boolean).pop();
+    if (slug) fetchPublicationJson(SUBSTACK_BASE + '/api/v1/posts/' + encodeURIComponent(slug))
+      .then(post => {
+        if (post.body_html) {
+          item.contentHtml = post.body_html;
+          if (activeReaderItem === item) renderReaderContent(item);
+        }
+      }).catch(() => {});
+  }
   overlay.classList.add('is-open');
   overlay.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 }
 
+let activeReaderItem = null;
+function renderReaderContent(item) {
+  const body = document.getElementById('readerBody');
+  body.innerHTML = item.contentHtml || '';
+  if (!item.contentHtml) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = item.excerpt || '';
+    body.appendChild(paragraph);
+  }
+  body.querySelectorAll('.image-link-expand, button.view-image, button.restack-image, button.image2-expand-button, .image2-expand-button, button[aria-label="Expand"], button[aria-label="Expandir"]').forEach(el => el.remove());
+  const firstImage = body.querySelector('img');
+  if (firstImage) {
+    firstImage.classList.add('reader-lead-image');
+    const figure = firstImage.closest('figure');
+    if (figure && body.contains(figure)) figure.classList.add('reader-lead-figure');
+  }
+  if (item.image && !firstImage) {
+    const cover = document.createElement('img');
+    cover.className = 'snapshot-cover';
+    cover.alt = '';
+    cover.src = item.image;
+    body.prepend(cover);
+  }
+}
+
 function closeReader() {
+  activeReaderItem = null;
   const overlay = document.getElementById('readerOverlay');
   if (!overlay) return;
   overlay.classList.remove('is-open');
@@ -1741,3 +1888,5 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 </body>
 </html>
+
+
