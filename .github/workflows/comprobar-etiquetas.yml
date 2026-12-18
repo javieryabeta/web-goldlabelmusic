@@ -1,0 +1,43 @@
+name: Comprobar etiquetas de Substack
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leer páginas de etiquetas
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlparse
+          from urllib.request import urlopen
+          from urllib.error import HTTPError, URLError
+
+          base = 'https://goldlabelpress.substack.com'
+
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.posts = set()
+
+              def handle_starttag(self, tag, attrs):
+                  if tag != 'a':
+                      return
+                  href = dict(attrs).get('href', '')
+                  url = urlparse(urljoin(base, href))
+                  if url.hostname == 'goldlabelpress.substack.com' and url.path.startswith('/p/'):
+                      self.posts.add(url.path)
+
+          for etiqueta in ('artistas', 'lanzamientos', 'videoclips', 'actualidad'):
+              try:
+                  with urlopen(f'{base}/t/{etiqueta}', timeout=30) as response:
+                      parser = Links()
+                      parser.feed(response.read().decode('utf-8', errors='replace'))
+                      print(f'{etiqueta}: HTTP {response.status}, {len(parser.posts)} enlaces a artículos en el HTML')
+                      for post in sorted(parser.posts)[:3]:
+                          print(f'  {post}')
+              except (HTTPError, URLError, TimeoutError) as error:
+                  print(f'{etiqueta}: no se pudo leer ({error})')
+          PY
