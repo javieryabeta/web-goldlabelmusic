@@ -1,0 +1,59 @@
+name: Gold Label Press por Sheets v1.8
+
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar en GitHub Pages
+        type: boolean
+        default: false
+  schedule:
+    - cron: '41 * * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: gold-label-sheets-v18
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || vars.GLPRESS_V18_AUTO == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Preparar copia del sitio
+        run: |
+          mkdir _site
+          git archive HEAD | tar -x -C _site
+      - name: Generar catálogo desde la hoja publicada
+        env:
+          SHEET_CSV_URL: ${{ vars.GLPRESS_SHEET_CSV }}
+        run: |
+          if [ -z "$SHEET_CSV_URL" ]; then
+            echo "Falta la variable GLPRESS_SHEET_CSV."
+            exit 1
+          fi
+          python3 scripts/build_press_sheet_v18.py --url "$SHEET_CSV_URL" --html press.html --output _site/press-data.json
+      - name: Preparar GitHub Pages
+        if: github.event_name == 'schedule' || inputs.publicar == true
+        uses: actions/configure-pages@v5
+      - name: Guardar sitio para publicar
+        if: github.event_name == 'schedule' || inputs.publicar == true
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    if: github.event_name == 'schedule' || inputs.publicar == true
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
