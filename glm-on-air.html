@@ -860,6 +860,7 @@
   <a href="/" target="_top">Inicio</a>
   <a href="/booking.html" target="_top">Booking</a>
   <a href="/radio.html" target="_top">Radio</a>
+  <a href="https://www.goldlabelmusic.com/press.html" target="_top">Press</a>
   <a href="/glm-on-air.html" target="_top" class="active">glm On Air</a>
 </nav>
       <button
@@ -1640,3 +1641,37 @@
   </script>
 
   <script>
+    /* Comportamiento de la cabecera superior (añadido) */
+    (function () {
+      const burger = document.getElementById("glmBurger");
+      const nav = document.getElementById("glmNav");
+      const searchBtn = document.getElementById("glmSearchBtn");
+      const searchBox = document.getElementById("glmSearchBox");
+      const searchForm = document.getElementById("glmSearchForm");
+      const query = document.getElementById("glmQuery");
+
+      if (burger && nav) {
+        burger.addEventListener("click", function () {
+          const open = nav.classList.toggle("open");
+          burger.setAttribute("aria-expanded", String(open));
+        });
+      }
+
+      if (searchBtn && searchBox) {
+        searchBtn.addEventListener("click", function () {
+          const open = searchBox.classList.toggle("open");
+          if (open && query) query.focus();
+        });
+      }
+
+      if (searchForm && query) {
+        searchForm.addEventListener("submit", function () {
+          searchForm.elements["q"].value =
+            "site:goldlabelmusic.com " + query.value;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
+
