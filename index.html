@@ -247,7 +247,6 @@
         font-size: clamp(12px, 3.1vw, 14px);
         text-shadow: 0 2px 12px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.72);
       }
-      .acceso:last-child { grid-column: 1 / -1; justify-self: center; width: auto; min-width: 150px; }
       .flecha { display: none; }
       .velo {
         background:
@@ -266,12 +265,14 @@
     @media (min-width: 761px) and (max-width: 980px) {
       .llamada { font-size: clamp(34px, 4.4vw, 46px); }
       .accesos {
-        width: fit-content;
-        max-width: min(820px, 100%);
-        display: flex;
-        flex-wrap: wrap;
+        width: min(820px, 100%);
+        max-width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px 12px;
         border-radius: 999px;
       }
+      .acceso { padding-inline: 8px; }
     }
     @media (max-width: 370px) {
       .llamada { font-size: 27px; }
@@ -318,3 +319,4 @@
 
 </body>
 </html>
+
