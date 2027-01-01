@@ -81,6 +81,49 @@
       /* Se conserva por si se reactiva la marca dentro de la portada. */
       display: none;
     }
+    .controles-video {
+      position: absolute;
+      z-index: 4;
+      top: max(18px, env(safe-area-inset-top));
+      right: max(22px, env(safe-area-inset-right));
+      display: flex;
+      gap: 8px;
+    }
+    .control-video {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(208,229,255,.32);
+      border-radius: 50%;
+      background: rgba(7,16,35,.48);
+      color: rgba(255,255,255,.94);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      backdrop-filter: blur(14px) saturate(135%);
+      box-shadow: 0 8px 26px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.12);
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .control-video:hover, .control-video:focus-visible {
+      border-color: rgba(116,205,255,.55);
+      background: rgba(74,151,210,.24);
+      transform: translateY(-1px);
+    }
+    .control-video:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .control-video svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .control-video .icon-sound-on, .control-video .icon-play { display: none; }
+    .control-video.is-unmuted .icon-sound-off, .control-video.is-paused .icon-pause { display: none; }
+    .control-video.is-unmuted .icon-sound-on, .control-video.is-paused .icon-play { display: block; }
+
     .menu-panel {
       width: min(1360px, 100%);
       height: 100%;
@@ -218,6 +261,11 @@
         padding: 18px max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       }
       .menu-panel { gap: 0; transform: none; }
+      .controles-video {
+        top: max(14px, env(safe-area-inset-top));
+        right: max(16px, env(safe-area-inset-right));
+      }
+      .control-video { width: 38px; height: 38px; }
       .logo-navegacion {
         top: max(14px, env(safe-area-inset-top));
         left: max(16px, env(safe-area-inset-left));
@@ -294,6 +342,16 @@
     <video class="fondo-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
       <source src="https://res.cloudinary.com/bcfph9h2/video/upload/v1794828385/videoapertura.mp4" type="video/mp4">
     </video>
+    <div class="controles-video" aria-label="Controles del vídeo">
+      <button class="control-video" id="videoSoundButton" type="button" aria-label="Activar sonido" aria-pressed="false" title="Activar sonido">
+        <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="m17 9 5 6m0-6-5 6"></path></svg>
+        <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"></path></svg>
+      </button>
+      <button class="control-video" id="videoPlayButton" type="button" aria-label="Pausar vídeo" title="Pausar vídeo">
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7V5Z"></path></svg>
+      </button>
+    </div>
     <div class="velo" aria-hidden="true"></div>
     <img class="logo-navegacion" src="https://i.postimg.cc/J7drPcSV/Gold-Label-Music-transp.png" alt="Gold Label Music">
 
@@ -303,20 +361,54 @@
           <h1 class="llamada">Impulsa tu carrera<br>musical con <span>glm</span></h1>
         </div>
         <div class="accesos">
-          <a target="_self" class="acceso inicio" href="https://inicio.goldlabelmusic.com/index.html?v=final-portada" aria-current="page"><span>Nosotros</span><span class="flecha" aria-hidden="true">↗</span></a>
-          <a target="_self" class="acceso" href="https://inicio.goldlabelmusic.com/index.html?v=final-portada"><span>Distribución</span><span class="flecha" aria-hidden="true">↗</span></a>
-          <a target="_self" class="acceso" href="https://inicio.goldlabelmusic.com/index.html?v=final-portada"><span>Promoción</span><span class="flecha" aria-hidden="true">↗</span></a>
-          <a target="_self" class="acceso" href="https://inicio.goldlabelmusic.com/index.html?v=final-portada"><span>Branding</span><span class="flecha" aria-hidden="true">↗</span></a>
-          <a target="_self" class="acceso" href="https://inicio.goldlabelmusic.com/booking.html"><span>Booking</span><span class="flecha" aria-hidden="true">↗</span></a>
-          <a target="_self" class="acceso" href="https://inicio.goldlabelmusic.com/radio.html"><span>Radio</span><span class="flecha" aria-hidden="true">↗</span></a>
+          <a target="_self" class="acceso inicio" href="https://www.goldlabelmusic.com/nosotros.html" aria-current="page"><span>Nosotros</span><span class="flecha" aria-hidden="true">↗</span></a>
+          <a target="_self" class="acceso" href="https://www.goldlabelmusic.com/distribucion.html"><span>Distribución</span><span class="flecha" aria-hidden="true">↗</span></a>
+          <a target="_self" class="acceso" href="https://www.goldlabelmusic.com/promocion.html"><span>Promoción</span><span class="flecha" aria-hidden="true">↗</span></a>
+          <a target="_self" class="acceso" href="https://www.goldlabelmusic.com/branding.html"><span>Branding</span><span class="flecha" aria-hidden="true">↗</span></a>
+          <a target="_self" class="acceso" href="https://www.goldlabelmusic.com/booking.html"><span>Booking</span><span class="flecha" aria-hidden="true">↗</span></a>
+          <a target="_self" class="acceso" href="https://www.goldlabelmusic.com/radio.html"><span>Radio</span><span class="flecha" aria-hidden="true">↗</span></a>
           <a target="_self" class="acceso" href="https://www.goldlabelmusic.com/press.html"><span>Press</span><span class="flecha" aria-hidden="true">↗</span></a>
-          <a target="_self" class="acceso on-air" href="https://inicio.goldlabelmusic.com/television.html"><span>glm On Air</span><span class="flecha" aria-hidden="true">↗</span></a>
+          <a target="_self" class="acceso on-air" href="https://www.goldlabelmusic.com/glm-on-air.html"><span>glm On Air</span><span class="flecha" aria-hidden="true">↗</span></a>
         </div>
       </div>
     </nav>
 
   </main>
 
+  <script>
+    const video = document.querySelector('.fondo-video');
+    const soundButton = document.getElementById('videoSoundButton');
+    const playButton = document.getElementById('videoPlayButton');
+
+    function updatePlayButton() {
+      const paused = video.paused;
+      playButton.classList.toggle('is-paused', paused);
+      playButton.setAttribute('aria-label', paused ? 'Reproducir vídeo' : 'Pausar vídeo');
+      playButton.title = paused ? 'Reproducir vídeo' : 'Pausar vídeo';
+    }
+
+    soundButton.addEventListener('click', () => {
+      video.muted = !video.muted;
+      const unmuted = !video.muted;
+      soundButton.classList.toggle('is-unmuted', unmuted);
+      soundButton.setAttribute('aria-pressed', String(unmuted));
+      soundButton.setAttribute('aria-label', unmuted ? 'Silenciar vídeo' : 'Activar sonido');
+      soundButton.title = unmuted ? 'Silenciar vídeo' : 'Activar sonido';
+    });
+
+    playButton.addEventListener('click', () => {
+      if (video.paused) {
+        const playback = video.play();
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+      } else {
+        video.pause();
+      }
+      updatePlayButton();
+    });
+
+    video.addEventListener('play', updatePlayButton);
+    video.addEventListener('pause', updatePlayButton);
+    updatePlayButton();
+  </script>
 </body>
 </html>
-
